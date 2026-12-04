@@ -1,7 +1,7 @@
 import { useLocalStorage } from '@mantine/hooks';
 import { useEffect, useMemo } from 'react';
 import type { DataTableColumn } from '../types/DataTableColumn';
-import { hasStringAccessor, sanitizeStoredArray } from '../utils';
+import { alignColumnsState, hasStringAccessor, sanitizeStoredArray } from '../utils';
 
 export type DataTableColumnToggle = {
   accessor: string;
@@ -70,26 +70,21 @@ export function useDataTableColumnToggle<T>({
   }
 
   // Align stored toggle state with current column definitions: drop accessors
-  // that no longer exist, append accessors added since last persisted state.
+  // that no longer exist, insert accessors added since last persisted state at
+  // their position in the definitions (the header menu lists columns in this order).
   const alignedColumnsToggle = useMemo(() => {
     if (!columnsToggle) return defaultColumnsToggle;
-    const aligned: DataTableColumnToggle[] = [];
-    columnsToggle.forEach((col) => {
-      if (columns.find((c) => c.accessor === col.accessor)) {
-        aligned.push(col);
-      }
-    });
-    columns.forEach((col) => {
-      if (!aligned.find((c) => c.accessor === col.accessor)) {
-        aligned.push({
-          accessor: col.accessor as string,
-          defaultToggle: col.defaultToggle ?? true,
-          toggleable: col.toggleable as boolean,
-          toggled: col.defaultToggle === undefined ? true : col.defaultToggle,
-        });
-      }
-    });
-    return aligned;
+    return alignColumnsState(
+      columnsToggle,
+      columns,
+      (toggle) => toggle.accessor,
+      (col) => ({
+        accessor: col.accessor as string,
+        defaultToggle: col.defaultToggle ?? true,
+        toggleable: col.toggleable as boolean,
+        toggled: col.defaultToggle === undefined ? true : col.defaultToggle,
+      })
+    );
   }, [columnsToggle, columns, defaultColumnsToggle]);
 
   // Persist alignment in an effect — never set state during render

@@ -119,7 +119,12 @@ export default async function DraggingExamplePage() {
       <Txt>
         You can add or remove columns at runtime by simply changing the array of columns you pass to the hook. The
         persisted order and visibility state is automatically kept in sync with the current column definitions: state
-        for removed columns is discarded, and newly added columns are appended with their default settings.
+        for removed columns is discarded, and newly added columns get their default settings and are inserted right
+        before the column that follows them in the definitions (or at the end, if they’re defined last), while the order
+        of the other columns is preserved.
+      </Txt>
+      <Txt>
+        In the example below, the <em>Mission Statement</em> column is inserted before the last column:
       </Txt>
       <DynamicColumnExample />
       <CodeBlock code={code['DynamicColumnExample.tsx']} />
