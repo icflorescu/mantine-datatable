@@ -739,7 +739,11 @@ const SECTIONS: Section[] = [
         '',
         'To use custom sort icons, pass an object with `sorted` and `unsorted` keys to the `sortIcons` property. The `sorted` icon should point up; it is flipped vertically automatically when the sort direction is descending:',
         '',
-        await codeFile(`${path}/SortingExampleCustomIcons.tsx`)
+        await codeFile(`${path}/SortingExampleCustomIcons.tsx`),
+        '',
+        '### Localized sort labels',
+        '',
+        'The sort state of each header cell is announced to screen readers as "Not sorted", "Sorted ascending" or "Sorted descending". To translate these labels, pass an object with any of the `unsorted`, `ascending` and `descending` keys to the `sortLabels` property; omitted keys keep their English defaults. The titles of sortable columns can be focused and activated with both the Enter and Space keys, and the header cell of the column the records are sorted by gets an `aria-sort` attribute, so that assistive technologies can announce the sort direction.'
       );
     },
   },

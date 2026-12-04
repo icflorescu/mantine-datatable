@@ -187,18 +187,14 @@ export function DataTableHeaderCell<T>({
           overflow: 'visible',
         },
       ]}
-      role={sortable ? 'button' : undefined}
-      tabIndex={sortable ? 0 : undefined}
+      aria-sort={
+        sortStatus?.columnAccessor === accessor
+          ? sortStatus.direction === 'desc'
+            ? 'descending'
+            : 'ascending'
+          : undefined
+      }
       onClick={sortAction}
-      onKeyDown={(e) => {
-        // ignore key presses bubbling up from nested controls (drag handle, pin menu, toggle button...)
-        if (!sortable || e.target !== e.currentTarget) return;
-        if (e.key === 'Enter' || e.key === ' ') {
-          // prevent the page from scrolling when activating with the Space key
-          e.preventDefault();
-          sortAction?.();
-        }
-      }}
       ref={columnRef}
     >
       <Group className="mantine-datatable-header-cell-sortable-group" justify="space-between" wrap="nowrap">
@@ -242,6 +238,24 @@ export function DataTableHeaderCell<T>({
               ELLIPSIS
             )}
             title={tooltip}
+            // The title is the sort button rather than the whole header cell, so that the cell keeps its
+            // column header role and the other header controls (drag handle, pin menu, toggle and filter
+            // buttons) aren't nested inside a button
+            role={sortable ? 'button' : undefined}
+            tabIndex={sortable ? 0 : undefined}
+            onKeyDown={
+              sortable
+                ? (e) => {
+                    // ignore key presses bubbling up from interactive elements in a custom title
+                    if (e.target !== e.currentTarget) return;
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      // prevent the page from scrolling when activating with the Space key
+                      e.preventDefault();
+                      sortAction?.();
+                    }
+                  }
+                : undefined
+            }
           >
             {text}
           </Box>
