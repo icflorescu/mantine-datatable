@@ -1,7 +1,7 @@
 import { useLocalStorage } from '@mantine/hooks';
 import { useEffect, useMemo } from 'react';
 import type { DataTableColumn } from '../types/DataTableColumn';
-import { hasStringAccessor, sanitizeStoredArray } from '../utils';
+import { alignColumnsState, hasStringAccessor, sanitizeStoredArray } from '../utils';
 
 export type DataTableColumnPinning = {
   accessor: string;
@@ -77,26 +77,21 @@ export function useDataTableColumnPinning<T>({
   }
 
   // Align stored pinning state with current column definitions: drop accessors
-  // that no longer exist, append accessors added since last persisted state.
+  // that no longer exist, insert accessors added since last persisted state at
+  // their position in the definitions.
   const alignedColumnsPinning = useMemo(() => {
     if (!columnsPinning) return defaultColumnsPinning;
-    const aligned: DataTableColumnPinning[] = [];
-    columnsPinning.forEach((col) => {
-      if (columns.find((c) => c.accessor === col.accessor)) {
-        aligned.push(col);
-      }
-    });
-    columns.forEach((col) => {
-      if (!aligned.find((c) => c.accessor === col.accessor)) {
-        aligned.push({
-          accessor: col.accessor as string,
-          defaultPinned: col.pinned,
-          pinnable: !!col.pinnable,
-          pinned: col.pinned,
-        });
-      }
-    });
-    return aligned;
+    return alignColumnsState(
+      columnsPinning,
+      columns,
+      (pinning) => pinning.accessor,
+      (col) => ({
+        accessor: col.accessor as string,
+        defaultPinned: col.pinned,
+        pinnable: !!col.pinnable,
+        pinned: col.pinned,
+      })
+    );
   }, [columnsPinning, columns, defaultColumnsPinning]);
 
   // Persist alignment in an effect — never set state during render
