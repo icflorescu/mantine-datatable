@@ -18,7 +18,13 @@ import { useDataTableColumnsContext } from './DataTableColumns.context';
 import { DataTableHeaderCell } from './DataTableHeaderCell';
 import { DataTableHeaderSelectorCell } from './DataTableHeaderSelectorCell';
 import { type DataTableColumnToggle, type PinnedColumnInfo, useMediaQueries } from './hooks';
-import type { DataTableColumn, DataTableColumnGroup, DataTableSelectionTrigger, DataTableSortProps } from './types';
+import type {
+  DataTableColumn,
+  DataTableColumnGroup,
+  DataTableProps,
+  DataTableSelectionTrigger,
+  DataTableSortProps,
+} from './types';
 import { getMaxGroupDepth, humanize } from './utils';
 
 type DataTableHeaderProps<T> = {
@@ -29,6 +35,7 @@ type DataTableHeaderProps<T> = {
   sortIcons: DataTableSortProps<T>['sortIcons'];
   sortLabels: DataTableSortProps<T>['sortLabels'];
   onSortStatusChange: DataTableSortProps<T>['onSortStatusChange'];
+  filterIcons: DataTableProps<T>['filterIcons'];
   independentColumnResizing: boolean | undefined;
   columns: DataTableColumn<T>[];
   defaultColumnProps: Omit<DataTableColumn<T>, 'accessor'> | undefined;
@@ -161,6 +168,7 @@ export function DataTableHeader<T>({
   sortIcons,
   sortLabels,
   onSortStatusChange,
+  filterIcons,
   independentColumnResizing,
   columns,
   defaultColumnProps,
@@ -319,6 +327,7 @@ export function DataTableHeader<T>({
               filterPopoverProps={filterPopoverProps}
               filterPopoverDisableClickOutside={filterPopoverDisableClickOutside}
               filterButtonLabel={filterButtonLabel}
+              filterIcons={filterIcons}
               filtering={filtering}
             />
           );
