@@ -817,6 +817,40 @@ describe('column filters', () => {
     await page.getByRole('button', { name: 'Filtrer le prénom' }).click();
     await expect.element(page.getByText('Filter content')).toBeVisible();
   });
+
+  test('uses custom filter icons depending on whether a filter is in effect', async () => {
+    await renderDataTable({
+      columns: [
+        { accessor: 'firstName', filter: <div>First name filter</div> },
+        { accessor: 'age', filter: <div>Age filter</div>, filtering: true },
+      ],
+      filterIcons: {
+        unfiltered: <span data-testid="unfiltered-icon" />,
+        filtered: <span data-testid="filtered-icon" />,
+      },
+    });
+    const firstNameButton = page.getByRole('button', { name: 'Filter First name' });
+    const ageButton = page.getByRole('button', { name: 'Filter Age' });
+    await expect.element(firstNameButton.getByTestId('unfiltered-icon')).toBeInTheDocument();
+    await expect.element(ageButton.getByTestId('filtered-icon')).toBeInTheDocument();
+    expect(firstNameButton.element().querySelector('svg')).toBeNull();
+    expect(ageButton.element().querySelector('svg')).toBeNull();
+  });
+
+  test('falls back to the default filter icons for omitted keys', async () => {
+    await renderDataTable({
+      columns: [
+        { accessor: 'firstName', filter: <div>First name filter</div> },
+        { accessor: 'age', filter: <div>Age filter</div>, filtering: true },
+      ],
+      filterIcons: { filtered: <span data-testid="filtered-icon" /> },
+    });
+    const firstNameButton = page.getByRole('button', { name: 'Filter First name' });
+    const ageButton = page.getByRole('button', { name: 'Filter Age' });
+    await expect.element(ageButton.getByTestId('filtered-icon')).toBeInTheDocument();
+    expect(firstNameButton.element().querySelector('svg')).not.toBeNull();
+    expect(ageButton.element().querySelector('svg')).toBeNull();
+  });
 });
 
 describe('column resizing', () => {

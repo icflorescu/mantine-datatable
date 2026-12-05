@@ -151,6 +151,21 @@ export type DataTableProps<T = Record<string, unknown>> = {
   noHeader?: boolean;
 
   /**
+   * Custom icons for the filter buttons rendered in the headers of columns that have a `filter`.
+   * Omitted keys fall back to the default icons.
+   */
+  filterIcons?: {
+    /**
+     * Icon to display when no filter is in effect (i.e. the column's `filtering` property is not `true`).
+     */
+    unfiltered?: React.ReactNode;
+    /**
+     * Icon to display when a filter is in effect (i.e. the column's `filtering` property is `true`).
+     */
+    filtered?: React.ReactNode;
+  };
+
+  /**
    * Function to call when a row cell is clicked.
    * Receives an object with the current record, its index in `records`, the current column,
    * its index in `columns` and the click event as properties.
