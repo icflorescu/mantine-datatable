@@ -25,6 +25,13 @@ const ITEMS: {
     link: 'https://swapp.ro',
   },
   {
+    name: 'Homarr',
+    showText: true,
+    logo: { base: 'homarr', ext: 'svg', scale: 92, shift: 4 },
+    link: 'https://homarr.dev',
+    shift: 0.25,
+  },
+  {
     name: 'EasyWP',
     logo: { base: 'easywp', ext: 'svg', themed: true },
     link: 'https://www.easywp.com',
