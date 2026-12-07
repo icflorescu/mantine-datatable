@@ -800,7 +800,7 @@ const SECTIONS: Section[] = [
         '',
         '### Adding and removing columns at runtime',
         '',
-        'Add or remove columns at runtime by changing the array of columns you pass to the hook. The persisted order and visibility state is kept in sync with the current column definitions: state for removed columns is discarded, and newly added columns are appended with their default settings.',
+        'Add or remove columns at runtime by changing the array of columns you pass to the hook. The persisted order and visibility state is kept in sync with the current column definitions: state for removed columns is discarded, and newly added columns get their default settings and are inserted right before the column that follows them in the definitions (or at the end, if they’re defined last), while the order of the other columns is preserved. In the example below, the Mission Statement column is inserted before the last column:',
         '',
         await codeFile(`${path}/DynamicColumnExample.tsx`),
         '',

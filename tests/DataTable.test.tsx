@@ -19,6 +19,7 @@ import {
   type DataTableProps,
   type DataTableScrollProps,
   type DataTableSortStatus,
+  useDataTableColumns,
 } from '../package/index';
 import { columns, type Person, people, renderDataTable } from './utils';
 
@@ -94,6 +95,22 @@ function SelectableTable({
         }
       />
       <output data-testid="selection">{selectedRecords.map((r) => r.id).join(',')}</output>
+    </MantineProvider>
+  );
+}
+
+// Toggleable columns, with the `lastName` one (defined in the middle of the columns) added at runtime
+const dynamicColumns = columns.map((c) => ({ ...c, toggleable: true }));
+
+function DynamicColumnsTable({ storeColumnsKey }: { storeColumnsKey: string }) {
+  const [tableColumns, setTableColumns] = useState(() => dynamicColumns.filter((c) => c.accessor !== 'lastName'));
+  const { effectiveColumns } = useDataTableColumns({ key: storeColumnsKey, columns: tableColumns });
+  return (
+    <MantineProvider>
+      <button type="button" onClick={() => setTableColumns(dynamicColumns)}>
+        Add last name
+      </button>
+      <DataTable records={people} columns={effectiveColumns} storeColumnsKey={storeColumnsKey} />
     </MantineProvider>
   );
 }
@@ -554,6 +571,44 @@ describe('column toggling & persistence', () => {
     );
     await renderDataTable({ columns: toggleableColumns, storeColumnsKey });
     await expect.poll(headers).toEqual(['City', 'Age', 'Last name', 'First name']);
+  });
+
+  test('inserts columns added since the order was persisted at their position in the definitions (#759)', async () => {
+    // The order was persisted before the `lastName` column was added, after the user had moved `City` first
+    localStorage.setItem(`${storeColumnsKey}-columns-order`, JSON.stringify(['address.city', 'firstName', 'age']));
+    await renderDataTable({ columns: toggleableColumns, storeColumnsKey });
+    await expect.poll(headers).toEqual(['City', 'First name', 'Last name', 'Age']);
+    await expect
+      .poll(() => JSON.parse(localStorage.getItem(`${storeColumnsKey}-columns-order`)!))
+      .toEqual(['address.city', 'firstName', 'lastName', 'age']);
+  });
+
+  test('appends columns added since the order was persisted when they are defined last', async () => {
+    localStorage.setItem(`${storeColumnsKey}-columns-order`, JSON.stringify(['age', 'lastName', 'firstName']));
+    await renderDataTable({ columns: toggleableColumns, storeColumnsKey });
+    await expect.poll(headers).toEqual(['Age', 'Last name', 'First name', 'City']);
+  });
+
+  test('renders a column added at runtime in the middle of the definitions at its position (#693)', async () => {
+    await render(<DynamicColumnsTable storeColumnsKey={storeColumnsKey} />);
+    await expect.poll(headers).toEqual(['First name', 'Age', 'City']);
+    await page.getByRole('button', { name: 'Add last name' }).click();
+    await expect.poll(headers).toEqual(['First name', 'Last name', 'Age', 'City']);
+    expect(cellTexts(1)).toEqual(people.map((p) => p.lastName));
+  });
+
+  test('lists a column added at runtime in the middle of the definitions at its position in the header menu', async () => {
+    await render(<DynamicColumnsTable storeColumnsKey={storeColumnsKey} />);
+    await expect.poll(headers).toEqual(['First name', 'Age', 'City']);
+    await page.getByRole('button', { name: 'Add last name' }).click();
+    await expect.element(header('Last name')).toBeVisible();
+    await page.getByRole('rowgroup').first().click({ button: 'right' });
+    await expect.element(page.getByRole('checkbox', { name: 'Last name' })).toBeChecked();
+    const checkboxLabels = page
+      .getByRole('checkbox')
+      .elements()
+      .map((checkbox) => (checkbox as HTMLInputElement).labels?.[0]?.textContent);
+    expect(checkboxLabels).toEqual(['First name', 'Last name', 'Age', 'City']);
   });
 
   test('falls back to the default column state when localStorage holds malformed data (#818)', async () => {
