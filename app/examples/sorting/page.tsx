@@ -74,8 +74,8 @@ export default async function SortingExamplePage() {
       <PageSubtitle value="Custom sort icons" />
       <Txt>
         To use custom sort icons, pass an object with <Code>sorted</Code> and <Code>unsorted</Code> keys to the{' '}
-        <Code>sortIcons</Code> property. The <Code>sorted</Code> icon should point up; it will be flipped vertically
-        automatically when the sort direction is descending:
+        <Code>sortIcons</Code> property; omitted keys fall back to the default icons. The <Code>sorted</Code> icon
+        should point up; it will be flipped vertically automatically when the sort direction is descending:
       </Txt>
       <CodeBlock code={code['SortingExampleCustomIcons.tsx']} />
       <SortingExampleCustomIcons />
@@ -86,7 +86,9 @@ export default async function SortingExamplePage() {
         the <Code>unsorted</Code>, <Code>ascending</Code> and <Code>descending</Code> keys to the{' '}
         <Code>sortLabels</Code> property; omitted keys keep their English defaults.
         <br />
-        Sortable headers can be activated with both the <kbd>Enter</kbd> and <kbd>Space</kbd> keys.
+        The titles of sortable columns can be focused and activated with both the <kbd>Enter</kbd> and <kbd>Space</kbd>{' '}
+        keys, and the header cell of the column the records are sorted by gets an <Code>aria-sort</Code> attribute, so
+        that assistive technologies can announce the sort direction.
       </Txt>
       <Txt>Head over to the next example to discover more features.</Txt>
       <PageNavigation of={PATH} />

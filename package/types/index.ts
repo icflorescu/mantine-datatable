@@ -7,6 +7,7 @@ export * from './DataTableColumnTextAlign';
 export * from './DataTableDefaultColumnProps';
 export * from './DataTableDraggableRowProps';
 export * from './DataTableEmptyStateProps';
+export * from './DataTableFilterIcons';
 export * from './DataTableLoaderProps';
 export * from './DataTableOuterBorderProps';
 export * from './DataTablePageSizeSelectorProps';

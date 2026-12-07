@@ -3,13 +3,14 @@ import { useClickOutside, useDisclosure } from '@mantine/hooks';
 import type { JSX, RefObject } from 'react';
 import { IconFilter } from './icons/IconFilter';
 import { IconFilterFilled } from './icons/IconFilterFilled';
-import type { DataTableColumn } from './types';
+import type { DataTableColumn, DataTableFilterIcons } from './types';
 
 type DataTableHeaderCellFilterProps<T> = {
   children: DataTableColumn<T>['filter'];
   filterPopoverProps: DataTableColumn<T>['filterPopoverProps'];
   filterPopoverDisableClickOutside?: DataTableColumn<T>['filterPopoverDisableClickOutside'];
   filterButtonLabel: string;
+  filterIcons: DataTableFilterIcons | undefined;
   isActive: boolean;
 };
 
@@ -17,11 +18,12 @@ export function DataTableHeaderCellFilter<T>({
   children,
   isActive,
   filterButtonLabel,
+  filterIcons,
   filterPopoverProps,
   filterPopoverDisableClickOutside,
 }: DataTableHeaderCellFilterProps<T>): JSX.Element {
   const [isOpen, { close, toggle }] = useDisclosure(false);
-  const Icon = isActive ? IconFilterFilled : IconFilter;
+  const icon = isActive ? (filterIcons?.filtered ?? <IconFilterFilled />) : (filterIcons?.unfiltered ?? <IconFilter />);
   let ref: RefObject<HTMLDivElement | null> | undefined = useClickOutside(close);
   if (filterPopoverDisableClickOutside) ref = undefined;
 
@@ -41,7 +43,7 @@ export function DataTableHeaderCellFilter<T>({
           }}
           onKeyDown={(e) => e.stopPropagation()}
         >
-          <Icon />
+          {icon}
         </ActionIcon>
       </PopoverTarget>
       <PopoverDropdown ref={ref} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>

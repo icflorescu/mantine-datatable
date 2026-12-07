@@ -43,6 +43,37 @@ export function hasStringAccessor(item: unknown): boolean {
 }
 
 /**
+ * Aligns persisted column state (order, visibility or pinning) with the current column definitions:
+ * entries of columns that no longer exist are dropped, and entries are created for columns added since
+ * the state was persisted.
+ *
+ * A new column is inserted right before the column following it in the definitions, or appended if it's
+ * defined last, so that a column added in the middle of the definitions (e.g. before an actions column)
+ * doesn't end up at the end of the table. The relative order of persisted entries is preserved.
+ */
+export function alignColumnsState<T, S>(
+  state: S[],
+  columns: DataTableColumn<T>[],
+  getAccessor: (item: S) => string,
+  createItem: (column: DataTableColumn<T>) => S
+): S[] {
+  const aligned = state.filter((item) => columns.some((column) => column.accessor === getAccessor(item)));
+  // Walk the definitions backwards, so that the column following a new one is always aligned already
+  for (let index = columns.length - 1; index >= 0; index--) {
+    const column = columns[index];
+    if (aligned.some((item) => getAccessor(item) === column.accessor)) continue;
+    const nextColumn = columns[index + 1];
+    const nextIndex = nextColumn ? aligned.findIndex((item) => getAccessor(item) === nextColumn.accessor) : -1;
+    if (nextIndex === -1) {
+      aligned.push(createItem(column));
+    } else {
+      aligned.splice(nextIndex, 0, createItem(column));
+    }
+  }
+  return aligned;
+}
+
+/**
  * Utility function that returns an array of values that are present in the first array but not in the second
  */
 export function differenceBy<T>(arr1: T[], arr2: T[], iteratee: (value: T) => unknown): T[] {

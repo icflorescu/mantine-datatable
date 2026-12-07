@@ -11,7 +11,7 @@ import { IconArrowsVertical } from './icons/IconArrowsVertical';
 import { IconArrowUp } from './icons/IconArrowUp';
 import { IconGripVertical } from './icons/IconGripVertical';
 import { IconX } from './icons/IconX';
-import type { DataTableColumn, DataTableSortProps } from './types';
+import type { DataTableColumn, DataTableFilterIcons, DataTableSortProps } from './types';
 import { ELLIPSIS, NOWRAP, TEXT_ALIGN_CENTER, TEXT_ALIGN_LEFT, TEXT_ALIGN_RIGHT } from './utilityClasses';
 import { humanize } from './utils';
 
@@ -25,6 +25,7 @@ type DataTableHeaderCellProps<T> = {
   sortIcons: DataTableSortProps<T>['sortIcons'];
   sortLabels: DataTableSortProps<T>['sortLabels'];
   onSortStatusChange: DataTableSortProps<T>['onSortStatusChange'];
+  filterIcons: DataTableFilterIcons | undefined;
   lastColumn: boolean;
   independentColumnResizing: boolean | undefined;
 } & Pick<
@@ -69,6 +70,7 @@ export function DataTableHeaderCell<T>({
   filterPopoverProps,
   filterPopoverDisableClickOutside,
   filterButtonLabel,
+  filterIcons,
   filtering,
   sortKey,
 }: DataTableHeaderCellProps<T>): JSX.Element | null {
@@ -187,18 +189,14 @@ export function DataTableHeaderCell<T>({
           overflow: 'visible',
         },
       ]}
-      role={sortable ? 'button' : undefined}
-      tabIndex={sortable ? 0 : undefined}
+      aria-sort={
+        sortable && sortStatus?.columnAccessor === accessor
+          ? sortStatus.direction === 'desc'
+            ? 'descending'
+            : 'ascending'
+          : undefined
+      }
       onClick={sortAction}
-      onKeyDown={(e) => {
-        // ignore key presses bubbling up from nested controls (drag handle, pin menu, toggle button...)
-        if (!sortable || e.target !== e.currentTarget) return;
-        if (e.key === 'Enter' || e.key === ' ') {
-          // prevent the page from scrolling when activating with the Space key
-          e.preventDefault();
-          sortAction?.();
-        }
-      }}
       ref={columnRef}
     >
       <Group className="mantine-datatable-header-cell-sortable-group" justify="space-between" wrap="nowrap">
@@ -242,6 +240,24 @@ export function DataTableHeaderCell<T>({
               ELLIPSIS
             )}
             title={tooltip}
+            // The title is the sort button rather than the whole header cell, so that the cell keeps its
+            // column header role and the other header controls (drag handle, pin menu, toggle and filter
+            // buttons) aren't nested inside a button
+            role={sortable ? 'button' : undefined}
+            tabIndex={sortable ? 0 : undefined}
+            onKeyDown={
+              sortable
+                ? (e) => {
+                    // ignore key presses bubbling up from interactive elements in a custom title
+                    if (e.target !== e.currentTarget) return;
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      // prevent the page from scrolling when activating with the Space key
+                      e.preventDefault();
+                      sortAction?.();
+                    }
+                  }
+                : undefined
+            }
           >
             {text}
           </Box>
@@ -284,6 +300,7 @@ export function DataTableHeaderCell<T>({
             filterPopoverProps={filterPopoverProps}
             isActive={!!filtering}
             filterButtonLabel={filterButtonLabel ?? (tooltip ? `Filter ${tooltip}` : 'Filter')}
+            filterIcons={filterIcons}
             filterPopoverDisableClickOutside={filterPopoverDisableClickOutside}
           >
             {filter}

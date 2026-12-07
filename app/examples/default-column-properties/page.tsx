@@ -43,6 +43,14 @@ export default async function DefaultColumnPropertiesExamplePage() {
         , <Code>resizable</Code>, <Code>pinned</Code> or <Code>pinnable</Code> &mdash; can be set in{' '}
         <Code>defaultColumnProps</Code> too, and individual columns can still override them.
       </Txt>
+      <Txt idea>
+        To use the same default column properties for all tables in your application, set{' '}
+        <Code>defaultColumnProps</Code> in the{' '}
+        <InternalLink to="/examples/basic-table-properties" scrollTo="Setting default properties in the theme">
+          default properties of the Mantine theme
+        </InternalLink>
+        .
+      </Txt>
       <Txt>
         If you need a fallback for the <Code>render</Code> function, head over to the next example to learn about{' '}
         <Code>defaultColumnRender</Code>.

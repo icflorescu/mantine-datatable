@@ -254,6 +254,18 @@ const SECTIONS: Section[] = [
         '- `horizontalSpacing`, `verticalSpacing`, `fz`, `borderRadius` and `shadow` accept a key of the corresponding Mantine theme property (`xs`, `sm`, `md`, `lg` or `xl`) as well as any valid CSS value;',
         '- `verticalAlign` controls the vertical alignment of row cells and defaults to `center`; its effect is only visible when some cells span multiple lines.',
         '',
+        '### Setting default properties in the theme',
+        '',
+        `If most tables in your application share the same properties, you don’t have to repeat them. Just like Mantine components, ${PRODUCT_NAME} reads default properties (${MANTINE_LINK}/theming/default-props/) from the \`components\` object of the Mantine theme, under the \`DataTable\` key:`,
+        '',
+        await codeFile('/examples/basic-table-properties/theme.ts'),
+        '',
+        'Pass the theme to your `MantineProvider` as usual, and all tables will use these properties by default. The properties you pass to a table always take precedence over the ones in the theme:',
+        '',
+        fence(await readCodeFile<string>('/examples/basic-table-properties/ThemeDefaultPropsExample.tsx'), 'tsx'),
+        '',
+        'Any DataTable property can be set in the theme, including `defaultColumnProps`. You can also provide a function receiving the theme and returning the default properties. Default properties are shallow-merged with the ones passed to a table, so an object property such as `classNames`, `styles` or `defaultColumnProps` passed to a table replaces the one set in the theme instead of being merged with it.',
+        '',
         '### Other table properties',
         '',
         `Since ${PRODUCT_NAME} passes unknown properties down to the Mantine Table component, you can also use other Table properties (${MANTINE_LINK}/core/table/?t=props), such as \`tabularNums\` (which applies \`font-variant-numeric: tabular-nums\`, so that numbers in different rows line up nicely).`,
@@ -473,7 +485,9 @@ const SECTIONS: Section[] = [
         '',
         await codeFile('/examples/default-column-properties/DefaultColumnPropertiesExample.tsx'),
         '',
-        'Properties enabling stateful column features, such as `toggleable`, `defaultToggle`, `resizable`, `pinned` or `pinnable`, can be set in `defaultColumnProps` too, and individual columns can still override them.'
+        'Properties enabling stateful column features, such as `toggleable`, `defaultToggle`, `resizable`, `pinned` or `pinnable`, can be set in `defaultColumnProps` too, and individual columns can still override them.',
+        '',
+        `To use the same default column properties for all tables in your application, set \`defaultColumnProps\` in the default properties of the Mantine theme (see setting default properties in the theme: ${WEBSITE_LINK}/examples/basic-table-properties/#setting-default-properties-in-the-theme).`
       ),
   },
   {
@@ -737,9 +751,13 @@ const SECTIONS: Section[] = [
         '',
         '### Custom sort icons',
         '',
-        'To use custom sort icons, pass an object with `sorted` and `unsorted` keys to the `sortIcons` property. The `sorted` icon should point up; it is flipped vertically automatically when the sort direction is descending:',
+        'To use custom sort icons, pass an object with `sorted` and `unsorted` keys to the `sortIcons` property; omitted keys fall back to the default icons. The `sorted` icon should point up; it is flipped vertically automatically when the sort direction is descending:',
         '',
-        await codeFile(`${path}/SortingExampleCustomIcons.tsx`)
+        await codeFile(`${path}/SortingExampleCustomIcons.tsx`),
+        '',
+        '### Localized sort labels',
+        '',
+        'The sort state of each header cell is announced to screen readers as "Not sorted", "Sorted ascending" or "Sorted descending". To translate these labels, pass an object with any of the `unsorted`, `ascending` and `descending` keys to the `sortLabels` property; omitted keys keep their English defaults. The titles of sortable columns can be focused and activated with both the Enter and Space keys, and the header cell of the column the records are sorted by gets an `aria-sort` attribute, so that assistive technologies can announce the sort direction.'
       );
     },
   },
@@ -786,7 +804,7 @@ const SECTIONS: Section[] = [
         '',
         '### Adding and removing columns at runtime',
         '',
-        'Add or remove columns at runtime by changing the array of columns you pass to the hook. The persisted order and visibility state is kept in sync with the current column definitions: state for removed columns is discarded, and newly added columns are appended with their default settings.',
+        'Add or remove columns at runtime by changing the array of columns you pass to the hook. The persisted order and visibility state is kept in sync with the current column definitions: state for removed columns is discarded, and newly added columns get their default settings and are inserted right before the column that follows them in the definitions (or at the end, if they’re defined last), while the order of the other columns is preserved. In the example below, the Mission Statement column is inserted before the last column:',
         '',
         await codeFile(`${path}/DynamicColumnExample.tsx`),
         '',
@@ -924,7 +942,13 @@ const SECTIONS: Section[] = [
         '',
         `If you’re combining filtering with [pagination](${WEBSITE_LINK}/examples/pagination/), remember to reset the current page to \`1\` whenever the filter criteria change.`,
         '',
-        `Why no built-in “Excel-like” searching and filtering? There’s no way for ${PRODUCT_NAME} to accommodate every possible usage scenario: you’ll usually also deal with pagination, sorting and asynchronous loading, may need to place search boxes or filter selectors elsewhere in your application, and in real life the actual searching and filtering is most often done by a server API. Fitting all this into a standard component design would needlessly constrain the developer.`
+        `Why no built-in “Excel-like” searching and filtering? There’s no way for ${PRODUCT_NAME} to accommodate every possible usage scenario: you’ll usually also deal with pagination, sorting and asynchronous loading, may need to place search boxes or filter selectors elsewhere in your application, and in real life the actual searching and filtering is most often done by a server API. Fitting all this into a standard component design would needlessly constrain the developer.`,
+        '',
+        '### Custom filter icons',
+        '',
+        'To use custom filter icons, pass an object with `unfiltered` and `filtered` keys to the `filterIcons` property. The `filtered` icon is displayed in the header of columns whose `filtering` property is `true`, and the `unfiltered` one in the header of the other filterable columns; omitted keys fall back to the default icons:',
+        '',
+        await codeFile('/examples/searching-and-filtering/SearchingAndFilteringExampleCustomIcons.tsx')
       ),
   },
   {

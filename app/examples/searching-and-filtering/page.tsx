@@ -5,19 +5,26 @@ import { CodeBlock } from '~/components/CodeBlock';
 import { ExternalLink } from '~/components/ExternalLink';
 import { InternalLink } from '~/components/InternalLink';
 import { PageNavigation } from '~/components/PageNavigation';
+import { PageSubtitle } from '~/components/PageSubtitle';
 import { PageTitle } from '~/components/PageTitle';
 import { Txt } from '~/components/Txt';
 import { UnorderedList } from '~/components/UnorderedList';
 import { readCodeFile } from '~/lib/code';
-import { getRouteMetadata } from '~/lib/utils';
+import { allPromiseProps, getRouteMetadata } from '~/lib/utils';
 import { SearchingAndFilteringExample } from './SearchingAndFilteringExample';
+import { SearchingAndFilteringExampleCustomIcons } from './SearchingAndFilteringExampleCustomIcons';
 
 const PATH: Route = '/examples/searching-and-filtering';
 
 export const metadata = getRouteMetadata(PATH);
 
 export default async function SearchingAndFilteringExamplePage() {
-  const code = await readCodeFile<string>(`${PATH}/SearchingAndFilteringExample.tsx`);
+  const code = await allPromiseProps({
+    'SearchingAndFilteringExample.tsx': readCodeFile<string>(`${PATH}/SearchingAndFilteringExample.tsx`),
+    'SearchingAndFilteringExampleCustomIcons.tsx': readCodeFile<string>(
+      `${PATH}/SearchingAndFilteringExampleCustomIcons.tsx`
+    ),
+  });
 
   return (
     <>
@@ -60,7 +67,7 @@ export default async function SearchingAndFilteringExamplePage() {
       <Txt>Here’s a possible (rather naive and rough around the edges) implementation:</Txt>
       <SearchingAndFilteringExample />
       <Txt>The code for this example is as follows:</Txt>
-      <CodeBlock code={code} />
+      <CodeBlock code={code['SearchingAndFilteringExample.tsx']} />
       <Txt idea>
         If your filter uses Mantine components that render a dropdown (such as <Code>Select</Code>,{' '}
         <Code>MultiSelect</Code> or <Code>DatePickerInput</Code>), render their dropdowns without a portal (e.g.{' '}
@@ -85,6 +92,17 @@ export default async function SearchingAndFilteringExamplePage() {
         The responsibilities and areas of control are usually spread across your application’s UI and architectural
         layers, and trying to fit all this into a standard component design would needlessly constrain the developer.
       </Txt>
+      <PageSubtitle value="Custom filter icons" />
+      <Txt>
+        To use custom filter icons, pass an object with <Code>unfiltered</Code> and <Code>filtered</Code> keys to the{' '}
+        <Code>filterIcons</Code> property. The <Code>filtered</Code> icon is displayed in the header of columns whose{' '}
+        <Code>filtering</Code> property is <Code>true</Code>, and the <Code>unfiltered</Code> one in the header of the
+        other filterable columns; omitted keys fall back to the default icons.
+        <br />
+        Type something in the filter of the <em>Name</em> column below to see the icon change:
+      </Txt>
+      <CodeBlock code={code['SearchingAndFilteringExampleCustomIcons.tsx']} />
+      <SearchingAndFilteringExampleCustomIcons />
       <Txt>Head over to the next example to discover more features.</Txt>
       <PageNavigation of={PATH} />
     </>

@@ -1,4 +1,11 @@
-import { Box, DirectionProvider, MantineProvider } from '@mantine/core';
+import {
+  Box,
+  createTheme,
+  DirectionProvider,
+  MantineProvider,
+  type MantineTheme,
+  type MantineThemeOverride,
+} from '@mantine/core';
 import { useState } from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
@@ -6,12 +13,14 @@ import { render } from 'vitest-browser-react';
 import {
   DataTable,
   type DataTableColorProps,
+  type DataTableColumn,
   type DataTableColumnProps,
   type DataTableLoaderProps,
   type DataTablePageSizeSelectorProps,
   type DataTableProps,
   type DataTableScrollProps,
   type DataTableSortStatus,
+  useDataTableColumns,
 } from '../package/index';
 import { columns, type Person, people, renderDataTable } from './utils';
 
@@ -87,6 +96,43 @@ function SelectableTable({
         }
       />
       <output data-testid="selection">{selectedRecords.map((r) => r.id).join(',')}</output>
+    </MantineProvider>
+  );
+}
+
+// Toggleable columns, with the `lastName` one (defined in the middle of the columns) added at runtime
+const dynamicColumns = columns.map((c) => ({ ...c, toggleable: true }));
+
+function DynamicColumnsTable({ storeColumnsKey }: { storeColumnsKey: string }) {
+  const [tableColumns, setTableColumns] = useState(() => dynamicColumns.filter((c) => c.accessor !== 'lastName'));
+  const { effectiveColumns } = useDataTableColumns({ key: storeColumnsKey, columns: tableColumns });
+  return (
+    <MantineProvider>
+      <button type="button" onClick={() => setTableColumns(dynamicColumns)}>
+        Add last name
+      </button>
+      <DataTable records={people} columns={effectiveColumns} storeColumnsKey={storeColumnsKey} />
+    </MantineProvider>
+  );
+}
+
+// Same as above, but the column defined after the one added at runtime is pinned right
+const pinnedDynamicColumns: DataTableColumn<Person>[] = [
+  { accessor: 'firstName', toggleable: true },
+  { accessor: 'age', toggleable: true },
+  { accessor: 'lastName', toggleable: true },
+  { accessor: 'address.city', title: 'City', toggleable: true, pinned: 'right' },
+];
+
+function DynamicPinnedColumnsTable({ storeColumnsKey }: { storeColumnsKey: string }) {
+  const [tableColumns, setTableColumns] = useState(() => pinnedDynamicColumns.filter((c) => c.accessor !== 'lastName'));
+  const { effectiveColumns } = useDataTableColumns({ key: storeColumnsKey, columns: tableColumns });
+  return (
+    <MantineProvider>
+      <button type="button" onClick={() => setTableColumns(pinnedDynamicColumns)}>
+        Add last name
+      </button>
+      <DataTable records={people} columns={effectiveColumns} storeColumnsKey={storeColumnsKey} />
     </MantineProvider>
   );
 }
@@ -214,10 +260,10 @@ describe('sorting', () => {
   test('sorts with the Space key without scrolling the page', async () => {
     const onChange = vi.fn();
     await render(<SortableTable onChange={onChange} />);
-    const th = page.getByRole('button', { name: /First name/ }).element() as HTMLElement;
-    th.focus();
+    const sortButton = page.getByRole('button', { name: /First name/ }).element() as HTMLElement;
+    sortButton.focus();
     const event = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true });
-    th.dispatchEvent(event);
+    sortButton.dispatchEvent(event);
     expect(event.defaultPrevented).toBe(true);
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(onChange).toHaveBeenLastCalledWith(
@@ -239,6 +285,47 @@ describe('sorting', () => {
       nested.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
     }
     expect(onChange).not.toHaveBeenCalled();
+  });
+
+  test('exposes the sort direction with aria-sort on the sorted column header only (#874)', async () => {
+    await render(<SortableTable />);
+    const headerCell = (name: string) => header(name).element().closest('th')!;
+    await expect.element(headerCell('First name')).toHaveAttribute('aria-sort', 'ascending');
+    expect(headerCell('Age')).not.toHaveAttribute('aria-sort');
+
+    // clicking anywhere in the header cell, not just its title, still sorts
+    await page.getByRole('img', { name: 'Sorted ascending' }).click();
+    await expect.element(headerCell('First name')).toHaveAttribute('aria-sort', 'descending');
+
+    await page.getByRole('button', { name: 'Age' }).click();
+    await expect.element(headerCell('Age')).toHaveAttribute('aria-sort', 'descending');
+    expect(headerCell('First name')).not.toHaveAttribute('aria-sort');
+  });
+
+  test('does not set aria-sort on a column that is not sortable (#874)', async () => {
+    await renderDataTable({
+      columns: [{ accessor: 'firstName' }, { accessor: 'age', sortable: true }],
+      sortStatus: { columnAccessor: 'firstName', direction: 'asc' },
+      onSortStatusChange: vi.fn(),
+    });
+    expect(header('First name').element().closest('th')).not.toHaveAttribute('aria-sort');
+  });
+
+  test('keeps the column header role of sortable header cells, without nesting other controls in the sort button (#874)', async () => {
+    await renderDataTable({
+      columns: [{ accessor: 'firstName', sortable: true, toggleable: true, filter: 'First name filter' }],
+      sortStatus: { columnAccessor: 'firstName', direction: 'asc' },
+      onSortStatusChange: vi.fn(),
+    });
+    const sortButton = page.getByRole('button', { name: 'First name', exact: true });
+    await expect.element(sortButton).toBeVisible();
+    expect(sortButton.element()).toHaveAttribute('tabindex', '0');
+    expect(sortButton.element().querySelector('button, [tabindex]')).toBeNull();
+
+    const headerCell = sortButton.element().closest('th')!;
+    expect(headerCell).not.toHaveAttribute('role');
+    expect(headerCell).not.toHaveAttribute('tabindex');
+    expect(page.getByRole('button', { name: 'Filter First name' }).element().closest('th')).toBe(headerCell);
   });
 
   test('uses custom sort labels, falling back to the defaults for omitted ones', async () => {
@@ -549,6 +636,54 @@ describe('column toggling & persistence', () => {
     await expect.poll(headers).toEqual(['City', 'Age', 'Last name', 'First name']);
   });
 
+  test('inserts columns added since the order was persisted at their position in the definitions (#759)', async () => {
+    // The order was persisted before the `lastName` column was added, after the user had moved `City` first
+    localStorage.setItem(`${storeColumnsKey}-columns-order`, JSON.stringify(['address.city', 'firstName', 'age']));
+    await renderDataTable({ columns: toggleableColumns, storeColumnsKey });
+    await expect.poll(headers).toEqual(['City', 'First name', 'Last name', 'Age']);
+    await expect
+      .poll(() => JSON.parse(localStorage.getItem(`${storeColumnsKey}-columns-order`)!))
+      .toEqual(['address.city', 'firstName', 'lastName', 'age']);
+  });
+
+  test('appends columns added since the order was persisted when they are defined last', async () => {
+    localStorage.setItem(`${storeColumnsKey}-columns-order`, JSON.stringify(['age', 'lastName', 'firstName']));
+    await renderDataTable({ columns: toggleableColumns, storeColumnsKey });
+    await expect.poll(headers).toEqual(['Age', 'Last name', 'First name', 'City']);
+  });
+
+  test('renders a column added at runtime in the middle of the definitions at its position (#693)', async () => {
+    await render(<DynamicColumnsTable storeColumnsKey={storeColumnsKey} />);
+    await expect.poll(headers).toEqual(['First name', 'Age', 'City']);
+    await page.getByRole('button', { name: 'Add last name' }).click();
+    await expect.poll(headers).toEqual(['First name', 'Last name', 'Age', 'City']);
+    expect(cellTexts(1)).toEqual(people.map((p) => p.lastName));
+  });
+
+  test('inserts a column added at runtime before a pinned column (#693)', async () => {
+    await render(<DynamicPinnedColumnsTable storeColumnsKey={storeColumnsKey} />);
+    await expect.poll(headers).toEqual(['First name', 'Age', 'City']);
+    await page.getByRole('button', { name: 'Add last name' }).click();
+    await expect.poll(headers).toEqual(['First name', 'Age', 'Last name', 'City']);
+    await expect
+      .poll(() => JSON.parse(localStorage.getItem(`${storeColumnsKey}-columns-order`)!))
+      .toEqual(['firstName', 'age', 'lastName', 'address.city']);
+  });
+
+  test('lists a column added at runtime in the middle of the definitions at its position in the header menu', async () => {
+    await render(<DynamicColumnsTable storeColumnsKey={storeColumnsKey} />);
+    await expect.poll(headers).toEqual(['First name', 'Age', 'City']);
+    await page.getByRole('button', { name: 'Add last name' }).click();
+    await expect.element(header('Last name')).toBeVisible();
+    await page.getByRole('rowgroup').first().click({ button: 'right' });
+    await expect.element(page.getByRole('checkbox', { name: 'Last name' })).toBeChecked();
+    const checkboxLabels = page
+      .getByRole('checkbox')
+      .elements()
+      .map((checkbox) => (checkbox as HTMLInputElement).labels?.[0]?.textContent);
+    expect(checkboxLabels).toEqual(['First name', 'Last name', 'Age', 'City']);
+  });
+
   test('falls back to the default column state when localStorage holds malformed data (#818)', async () => {
     localStorage.setItem(`${storeColumnsKey}-columns-toggle`, JSON.stringify({ not: 'an array' }));
     localStorage.setItem(`${storeColumnsKey}-columns-order`, JSON.stringify('nope'));
@@ -797,6 +932,75 @@ describe('styling', () => {
   });
 });
 
+describe('theme default props', () => {
+  function renderWithTheme(theme: MantineThemeOverride, props: Partial<DataTableProps<Person>> = {}) {
+    const tableProps = { records: people, columns, ...props } as DataTableProps<Person>;
+    return render(
+      <MantineProvider theme={theme}>
+        <DataTable {...tableProps} />
+      </MantineProvider>
+    );
+  }
+
+  const themeWithDefaultProps = createTheme({
+    components: {
+      DataTable: {
+        defaultProps: {
+          withTableBorder: true,
+          withColumnBorders: true,
+          noRecordsText: 'Nothing here',
+          verticalAlign: 'top',
+        },
+      },
+    },
+  });
+
+  const root = () => page.getByRole('table').element().closest('.mantine-datatable')!;
+
+  test('applies default props set in the Mantine theme', async () => {
+    await renderWithTheme(themeWithDefaultProps, { records: [] });
+    await expect.element(page.getByText('Nothing here')).toBeVisible();
+    expect(root()).toHaveClass('mantine-datatable-with-border');
+    expect(page.getByRole('table').element()).toHaveClass('mantine-datatable-vertical-align-top');
+    // props DataTable doesn't handle itself are passed down to the Mantine Table
+    expect(document.querySelector('thead th')).toHaveAttribute('data-with-column-border');
+  });
+
+  test('lets the props passed to the component take precedence over the theme default props', async () => {
+    await renderWithTheme(themeWithDefaultProps, {
+      records: [],
+      withTableBorder: false,
+      withColumnBorders: false,
+      noRecordsText: 'No people',
+    });
+    await expect.element(page.getByText('No people')).toBeVisible();
+    expect(page.getByText('Nothing here').query()).toBeNull();
+    expect(root()).not.toHaveClass('mantine-datatable-with-border');
+    expect(document.querySelector('thead th')).not.toHaveAttribute('data-with-column-border');
+  });
+
+  test('falls back to the theme default props for props set to undefined', async () => {
+    await renderWithTheme(themeWithDefaultProps, { records: [], noRecordsText: undefined, verticalAlign: undefined });
+    await expect.element(page.getByText('Nothing here')).toBeVisible();
+    expect(page.getByRole('table').element()).toHaveClass('mantine-datatable-vertical-align-top');
+  });
+
+  test('resolves theme default props defined as a function of the theme', async () => {
+    await renderWithTheme(
+      createTheme({
+        primaryColor: 'grape',
+        components: {
+          DataTable: {
+            defaultProps: (theme: MantineTheme) => ({ noRecordsText: `No records (${theme.primaryColor})` }),
+          },
+        },
+      }),
+      { records: [] }
+    );
+    await expect.element(page.getByText('No records (grape)')).toBeVisible();
+  });
+});
+
 describe('column filters', () => {
   test('gives the filter button an accessible name derived from the column title', async () => {
     await renderDataTable({
@@ -816,6 +1020,40 @@ describe('column filters', () => {
     await expect.element(page.getByRole('button', { name: 'Filtrer le prénom' })).toBeVisible();
     await page.getByRole('button', { name: 'Filtrer le prénom' }).click();
     await expect.element(page.getByText('Filter content')).toBeVisible();
+  });
+
+  test('uses custom filter icons depending on whether a filter is in effect', async () => {
+    await renderDataTable({
+      columns: [
+        { accessor: 'firstName', filter: <div>First name filter</div> },
+        { accessor: 'age', filter: <div>Age filter</div>, filtering: true },
+      ],
+      filterIcons: {
+        unfiltered: <span data-testid="unfiltered-icon" />,
+        filtered: <span data-testid="filtered-icon" />,
+      },
+    });
+    const firstNameButton = page.getByRole('button', { name: 'Filter First name' });
+    const ageButton = page.getByRole('button', { name: 'Filter Age' });
+    await expect.element(firstNameButton.getByTestId('unfiltered-icon')).toBeInTheDocument();
+    await expect.element(ageButton.getByTestId('filtered-icon')).toBeInTheDocument();
+    expect(firstNameButton.element().querySelector('svg')).toBeNull();
+    expect(ageButton.element().querySelector('svg')).toBeNull();
+  });
+
+  test('falls back to the default filter icons for omitted keys', async () => {
+    await renderDataTable({
+      columns: [
+        { accessor: 'firstName', filter: <div>First name filter</div> },
+        { accessor: 'age', filter: <div>Age filter</div>, filtering: true },
+      ],
+      filterIcons: { filtered: <span data-testid="filtered-icon" /> },
+    });
+    const firstNameButton = page.getByRole('button', { name: 'Filter First name' });
+    const ageButton = page.getByRole('button', { name: 'Filter Age' });
+    await expect.element(ageButton.getByTestId('filtered-icon')).toBeInTheDocument();
+    expect(firstNameButton.element().querySelector('svg')).not.toBeNull();
+    expect(ageButton.element().querySelector('svg')).toBeNull();
   });
 });
 

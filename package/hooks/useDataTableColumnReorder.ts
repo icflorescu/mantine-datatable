@@ -1,7 +1,7 @@
 import { useLocalStorage } from '@mantine/hooks';
 import { useEffect, useMemo } from 'react';
 import type { DataTableColumn } from '../types/DataTableColumn';
-import { sanitizeStoredArray } from '../utils';
+import { alignColumnsState, sanitizeStoredArray } from '../utils';
 
 /**
  * Hook to handle column reordering with localStorage persistence.
@@ -57,21 +57,16 @@ export function useDataTableColumnReorder<T>({
   }
 
   // Align stored order with current column definitions: drop accessors that no
-  // longer exist, append accessors added since last persisted state.
+  // longer exist, insert accessors added since last persisted state at their
+  // position in the definitions.
   const alignedColumnsOrder = useMemo(() => {
     if (!columnsOrder) return defaultColumnsOrder;
-    const aligned: string[] = [];
-    columnsOrder.forEach((col) => {
-      if (columns.find((c) => c.accessor === col)) {
-        aligned.push(col);
-      }
-    });
-    columns.forEach((col) => {
-      if (!aligned.includes(col.accessor as string)) {
-        aligned.push(col.accessor as string);
-      }
-    });
-    return aligned;
+    return alignColumnsState(
+      columnsOrder,
+      columns,
+      (accessor) => accessor,
+      (column) => column.accessor as string
+    );
   }, [columnsOrder, columns, defaultColumnsOrder]);
 
   // Persist alignment in an effect — never set state during render
