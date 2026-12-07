@@ -11,7 +11,7 @@ import { IconArrowsVertical } from './icons/IconArrowsVertical';
 import { IconArrowUp } from './icons/IconArrowUp';
 import { IconGripVertical } from './icons/IconGripVertical';
 import { IconX } from './icons/IconX';
-import type { DataTableColumn, DataTableSortProps } from './types';
+import type { DataTableColumn, DataTableProps, DataTableSortProps } from './types';
 import { ELLIPSIS, NOWRAP, TEXT_ALIGN_CENTER, TEXT_ALIGN_LEFT, TEXT_ALIGN_RIGHT } from './utilityClasses';
 import { humanize } from './utils';
 
@@ -25,6 +25,7 @@ type DataTableHeaderCellProps<T> = {
   sortIcons: DataTableSortProps<T>['sortIcons'];
   sortLabels: DataTableSortProps<T>['sortLabels'];
   onSortStatusChange: DataTableSortProps<T>['onSortStatusChange'];
+  filterIcons: DataTableProps<T>['filterIcons'];
   lastColumn: boolean;
   independentColumnResizing: boolean | undefined;
 } & Pick<
@@ -69,6 +70,7 @@ export function DataTableHeaderCell<T>({
   filterPopoverProps,
   filterPopoverDisableClickOutside,
   filterButtonLabel,
+  filterIcons,
   filtering,
   sortKey,
 }: DataTableHeaderCellProps<T>): JSX.Element | null {
@@ -298,6 +300,7 @@ export function DataTableHeaderCell<T>({
             filterPopoverProps={filterPopoverProps}
             isActive={!!filtering}
             filterButtonLabel={filterButtonLabel ?? (tooltip ? `Filter ${tooltip}` : 'Filter')}
+            filterIcons={filterIcons}
             filterPopoverDisableClickOutside={filterPopoverDisableClickOutside}
           >
             {filter}

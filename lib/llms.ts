@@ -942,7 +942,13 @@ const SECTIONS: Section[] = [
         '',
         `If you’re combining filtering with [pagination](${WEBSITE_LINK}/examples/pagination/), remember to reset the current page to \`1\` whenever the filter criteria change.`,
         '',
-        `Why no built-in “Excel-like” searching and filtering? There’s no way for ${PRODUCT_NAME} to accommodate every possible usage scenario: you’ll usually also deal with pagination, sorting and asynchronous loading, may need to place search boxes or filter selectors elsewhere in your application, and in real life the actual searching and filtering is most often done by a server API. Fitting all this into a standard component design would needlessly constrain the developer.`
+        `Why no built-in “Excel-like” searching and filtering? There’s no way for ${PRODUCT_NAME} to accommodate every possible usage scenario: you’ll usually also deal with pagination, sorting and asynchronous loading, may need to place search boxes or filter selectors elsewhere in your application, and in real life the actual searching and filtering is most often done by a server API. Fitting all this into a standard component design would needlessly constrain the developer.`,
+        '',
+        '### Custom filter icons',
+        '',
+        'To use custom filter icons, pass an object with `unfiltered` and `filtered` keys to the `filterIcons` property. The `filtered` icon is displayed in the header of columns whose `filtering` property is `true`, and the `unfiltered` one in the header of the other filterable columns; omitted keys fall back to the default icons:',
+        '',
+        await codeFile('/examples/searching-and-filtering/SearchingAndFilteringExampleCustomIcons.tsx')
       ),
   },
   {

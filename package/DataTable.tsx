@@ -95,6 +95,7 @@ export function DataTable<T>(props: DataTableProps<T>): JSX.Element {
     highlightOnHover,
     striped,
     noHeader,
+    filterIcons,
     onRowClick,
     onRowDoubleClick,
     onRowContextMenu,
@@ -359,6 +360,7 @@ export function DataTable<T>(props: DataTableProps<T>): JSX.Element {
                     sortIcons={sortIcons}
                     sortLabels={sortLabels}
                     onSortStatusChange={onSortStatusChange}
+                    filterIcons={filterIcons}
                     independentColumnResizing={independentColumnResizing}
                     selectionTrigger={selectionTrigger}
                     selectionVisible={selectionColumnVisible}
