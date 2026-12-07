@@ -74,8 +74,8 @@ export default async function SortingExamplePage() {
       <PageSubtitle value="Custom sort icons" />
       <Txt>
         To use custom sort icons, pass an object with <Code>sorted</Code> and <Code>unsorted</Code> keys to the{' '}
-        <Code>sortIcons</Code> property. The <Code>sorted</Code> icon should point up; it will be flipped vertically
-        automatically when the sort direction is descending:
+        <Code>sortIcons</Code> property; omitted keys fall back to the default icons. The <Code>sorted</Code> icon
+        should point up; it will be flipped vertically automatically when the sort direction is descending:
       </Txt>
       <CodeBlock code={code['SortingExampleCustomIcons.tsx']} />
       <SortingExampleCustomIcons />

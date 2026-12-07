@@ -19,18 +19,18 @@ export type DataTableSortProps<T = Record<string, unknown>> = (
     }
 ) & {
   /**
-   * Custom sort icons.
+   * Custom sort icons. Omitted keys fall back to the default icons.
    */
   sortIcons?: {
     /**
      * Icon to display when column is sorted ascending.
-     * Will be flipped vertically for descending sort
+     * Will be flipped vertically for descending sort.
      */
-    sorted: React.ReactNode;
+    sorted?: React.ReactNode;
     /**
      * Icon to display when column is not sorted.
      */
-    unsorted: React.ReactNode;
+    unsorted?: React.ReactNode;
   };
 
   /**

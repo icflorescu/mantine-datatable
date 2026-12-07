@@ -21,7 +21,7 @@ import { type DataTableColumnToggle, type PinnedColumnInfo, useMediaQueries } fr
 import type {
   DataTableColumn,
   DataTableColumnGroup,
-  DataTableProps,
+  DataTableFilterIcons,
   DataTableSelectionTrigger,
   DataTableSortProps,
 } from './types';
@@ -35,7 +35,7 @@ type DataTableHeaderProps<T> = {
   sortIcons: DataTableSortProps<T>['sortIcons'];
   sortLabels: DataTableSortProps<T>['sortLabels'];
   onSortStatusChange: DataTableSortProps<T>['onSortStatusChange'];
-  filterIcons: DataTableProps<T>['filterIcons'];
+  filterIcons: DataTableFilterIcons | undefined;
   independentColumnResizing: boolean | undefined;
   columns: DataTableColumn<T>[];
   defaultColumnProps: Omit<DataTableColumn<T>, 'accessor'> | undefined;

@@ -751,7 +751,7 @@ const SECTIONS: Section[] = [
         '',
         '### Custom sort icons',
         '',
-        'To use custom sort icons, pass an object with `sorted` and `unsorted` keys to the `sortIcons` property. The `sorted` icon should point up; it is flipped vertically automatically when the sort direction is descending:',
+        'To use custom sort icons, pass an object with `sorted` and `unsorted` keys to the `sortIcons` property; omitted keys fall back to the default icons. The `sorted` icon should point up; it is flipped vertically automatically when the sort direction is descending:',
         '',
         await codeFile(`${path}/SortingExampleCustomIcons.tsx`),
         '',

@@ -13,6 +13,7 @@ import { render } from 'vitest-browser-react';
 import {
   DataTable,
   type DataTableColorProps,
+  type DataTableColumn,
   type DataTableColumnProps,
   type DataTableLoaderProps,
   type DataTablePageSizeSelectorProps,
@@ -108,6 +109,27 @@ function DynamicColumnsTable({ storeColumnsKey }: { storeColumnsKey: string }) {
   return (
     <MantineProvider>
       <button type="button" onClick={() => setTableColumns(dynamicColumns)}>
+        Add last name
+      </button>
+      <DataTable records={people} columns={effectiveColumns} storeColumnsKey={storeColumnsKey} />
+    </MantineProvider>
+  );
+}
+
+// Same as above, but the column defined after the one added at runtime is pinned right
+const pinnedDynamicColumns: DataTableColumn<Person>[] = [
+  { accessor: 'firstName', toggleable: true },
+  { accessor: 'age', toggleable: true },
+  { accessor: 'lastName', toggleable: true },
+  { accessor: 'address.city', title: 'City', toggleable: true, pinned: 'right' },
+];
+
+function DynamicPinnedColumnsTable({ storeColumnsKey }: { storeColumnsKey: string }) {
+  const [tableColumns, setTableColumns] = useState(() => pinnedDynamicColumns.filter((c) => c.accessor !== 'lastName'));
+  const { effectiveColumns } = useDataTableColumns({ key: storeColumnsKey, columns: tableColumns });
+  return (
+    <MantineProvider>
+      <button type="button" onClick={() => setTableColumns(pinnedDynamicColumns)}>
         Add last name
       </button>
       <DataTable records={people} columns={effectiveColumns} storeColumnsKey={storeColumnsKey} />
@@ -278,6 +300,15 @@ describe('sorting', () => {
     await page.getByRole('button', { name: 'Age' }).click();
     await expect.element(headerCell('Age')).toHaveAttribute('aria-sort', 'descending');
     expect(headerCell('First name')).not.toHaveAttribute('aria-sort');
+  });
+
+  test('does not set aria-sort on a column that is not sortable (#874)', async () => {
+    await renderDataTable({
+      columns: [{ accessor: 'firstName' }, { accessor: 'age', sortable: true }],
+      sortStatus: { columnAccessor: 'firstName', direction: 'asc' },
+      onSortStatusChange: vi.fn(),
+    });
+    expect(header('First name').element().closest('th')).not.toHaveAttribute('aria-sort');
   });
 
   test('keeps the column header role of sortable header cells, without nesting other controls in the sort button (#874)', async () => {
@@ -627,6 +658,16 @@ describe('column toggling & persistence', () => {
     await page.getByRole('button', { name: 'Add last name' }).click();
     await expect.poll(headers).toEqual(['First name', 'Last name', 'Age', 'City']);
     expect(cellTexts(1)).toEqual(people.map((p) => p.lastName));
+  });
+
+  test('inserts a column added at runtime before a pinned column (#693)', async () => {
+    await render(<DynamicPinnedColumnsTable storeColumnsKey={storeColumnsKey} />);
+    await expect.poll(headers).toEqual(['First name', 'Age', 'City']);
+    await page.getByRole('button', { name: 'Add last name' }).click();
+    await expect.poll(headers).toEqual(['First name', 'Age', 'Last name', 'City']);
+    await expect
+      .poll(() => JSON.parse(localStorage.getItem(`${storeColumnsKey}-columns-order`)!))
+      .toEqual(['firstName', 'age', 'lastName', 'address.city']);
   });
 
   test('lists a column added at runtime in the middle of the definitions at its position in the header menu', async () => {

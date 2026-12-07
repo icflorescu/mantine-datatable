@@ -91,7 +91,7 @@ export default function DynamicColumnExample() {
     if (columns.length === newColumns.length) {
       // Insert the column definition before the State column, which is where the column will be rendered
       const stateColumnIndex = newColumns.findIndex((col) => col.accessor === 'state');
-      newColumns.splice(stateColumnIndex, 0, {
+      newColumns.splice(stateColumnIndex === -1 ? newColumns.length : stateColumnIndex, 0, {
         accessor: 'missionStatement',
         title: (
           <Group gap={4} mt={-1} wrap="nowrap">

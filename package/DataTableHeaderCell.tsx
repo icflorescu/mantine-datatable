@@ -11,7 +11,7 @@ import { IconArrowsVertical } from './icons/IconArrowsVertical';
 import { IconArrowUp } from './icons/IconArrowUp';
 import { IconGripVertical } from './icons/IconGripVertical';
 import { IconX } from './icons/IconX';
-import type { DataTableColumn, DataTableProps, DataTableSortProps } from './types';
+import type { DataTableColumn, DataTableFilterIcons, DataTableSortProps } from './types';
 import { ELLIPSIS, NOWRAP, TEXT_ALIGN_CENTER, TEXT_ALIGN_LEFT, TEXT_ALIGN_RIGHT } from './utilityClasses';
 import { humanize } from './utils';
 
@@ -25,7 +25,7 @@ type DataTableHeaderCellProps<T> = {
   sortIcons: DataTableSortProps<T>['sortIcons'];
   sortLabels: DataTableSortProps<T>['sortLabels'];
   onSortStatusChange: DataTableSortProps<T>['onSortStatusChange'];
-  filterIcons: DataTableProps<T>['filterIcons'];
+  filterIcons: DataTableFilterIcons | undefined;
   lastColumn: boolean;
   independentColumnResizing: boolean | undefined;
 } & Pick<
@@ -190,7 +190,7 @@ export function DataTableHeaderCell<T>({
         },
       ]}
       aria-sort={
-        sortStatus?.columnAccessor === accessor
+        sortable && sortStatus?.columnAccessor === accessor
           ? sortStatus.direction === 'desc'
             ? 'descending'
             : 'ascending'

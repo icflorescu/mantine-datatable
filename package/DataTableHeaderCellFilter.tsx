@@ -3,14 +3,14 @@ import { useClickOutside, useDisclosure } from '@mantine/hooks';
 import type { JSX, RefObject } from 'react';
 import { IconFilter } from './icons/IconFilter';
 import { IconFilterFilled } from './icons/IconFilterFilled';
-import type { DataTableColumn, DataTableProps } from './types';
+import type { DataTableColumn, DataTableFilterIcons } from './types';
 
 type DataTableHeaderCellFilterProps<T> = {
   children: DataTableColumn<T>['filter'];
   filterPopoverProps: DataTableColumn<T>['filterPopoverProps'];
   filterPopoverDisableClickOutside?: DataTableColumn<T>['filterPopoverDisableClickOutside'];
   filterButtonLabel: string;
-  filterIcons: DataTableProps<T>['filterIcons'];
+  filterIcons: DataTableFilterIcons | undefined;
   isActive: boolean;
 };
 

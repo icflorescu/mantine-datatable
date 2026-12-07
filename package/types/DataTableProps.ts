@@ -11,6 +11,7 @@ import type { DataTableColorProps } from './DataTableColorProps';
 import type { DataTableColumnProps } from './DataTableColumnProps';
 import type { DataTableDefaultColumnProps } from './DataTableDefaultColumnProps';
 import type { DataTableEmptyStateProps } from './DataTableEmptyStateProps';
+import type { DataTableFilterIcons } from './DataTableFilterIcons';
 import type { DataTableLoaderProps } from './DataTableLoaderProps';
 import type { DataTableOuterBorderProps } from './DataTableOuterBorderProps';
 import type { DataTablePaginationProps } from './DataTablePaginationProps';
@@ -154,16 +155,7 @@ export type DataTableProps<T = Record<string, unknown>> = {
    * Custom icons for the filter buttons rendered in the headers of columns that have a `filter`.
    * Omitted keys fall back to the default icons.
    */
-  filterIcons?: {
-    /**
-     * Icon to display when no filter is in effect (i.e. the column's `filtering` property is not `true`).
-     */
-    unfiltered?: React.ReactNode;
-    /**
-     * Icon to display when a filter is in effect (i.e. the column's `filtering` property is `true`).
-     */
-    filtered?: React.ReactNode;
-  };
+  filterIcons?: DataTableFilterIcons;
 
   /**
    * Function to call when a row cell is clicked.
