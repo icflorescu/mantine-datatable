@@ -9,7 +9,7 @@ Minor versions that are not listed in the changelog are bug fixes and small impr
 - Fix issue [#874](https://github.com/icflorescu/mantine-datatable/issues/874) - add `aria-sort` to the header of the sorted column, keep the column header role of sortable header cells and make the column title the sort button, so screen readers announce the sort direction and the other header controls are no longer nested inside a button, thanks to [Asish Kumar](https://github.com/officialasishkumar) for [PR #875](https://github.com/icflorescu/mantine-datatable/pull/875)
 - Fix issues [#759](https://github.com/icflorescu/mantine-datatable/issues/759) and [#693](https://github.com/icflorescu/mantine-datatable/issues/693) - columns added after the column order and visibility state was persisted, or added at runtime, are now inserted at their defined position instead of always being appended at the end, thanks to [Asish Kumar](https://github.com/officialasishkumar) for [PR #873](https://github.com/icflorescu/mantine-datatable/pull/873)
 - Fix issue [#689](https://github.com/icflorescu/mantine-datatable/issues/689) - read DataTable default props from the `components.DataTable.defaultProps` section of the Mantine theme, with the same resolution rules as Mantine components, thanks to [Asish Kumar](https://github.com/officialasishkumar) for [PR #872](https://github.com/icflorescu/mantine-datatable/pull/872)
-- Update dev deps to ensure compatibility with Mantine 9.9.0 & Mantine ContextMenu 9.8.4
+- Update dev deps to ensure compatibility with Mantine 9.9.0 & Mantine ContextMenu 9.9.0
 
 ## 9.8.5 (2026-11-28)
 

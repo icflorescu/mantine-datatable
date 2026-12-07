@@ -3,7 +3,7 @@ allowBuilds:
   sharp: true
   unrs-resolver: true
 minimumReleaseAgeExclude:
-  - mantine-contextmenu@9.8.4
+  - mantine-contextmenu@9.9.0
 permissions:
   tsdown:
     skills: true

@@ -109,7 +109,7 @@
     "cssnano": "10.0.1",
     "dayjs": "1.11.23",
     "lodash": "4.18.1",
-    "mantine-contextmenu": "9.8.4",
+    "mantine-contextmenu": "9.9.0",
     "next": "16.5.0",
     "playwright": "1.65.2",
     "postcss": "8.5.34",
