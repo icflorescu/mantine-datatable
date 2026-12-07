@@ -1,6 +1,7 @@
 import { Code } from '@mantine/core';
 import type { Route } from 'next';
 import { MANTINE_LINK, PRODUCT_NAME } from '~/app/config';
+import { CodeBlock } from '~/components/CodeBlock';
 import { ExternalLink } from '~/components/ExternalLink';
 import { InternalLink } from '~/components/InternalLink';
 import { PageNavigation } from '~/components/PageNavigation';
@@ -9,15 +10,20 @@ import { PageTitle } from '~/components/PageTitle';
 import { Txt } from '~/components/Txt';
 import { UnorderedList } from '~/components/UnorderedList';
 import { readCodeFile } from '~/lib/code';
-import { getRouteMetadata } from '~/lib/utils';
+import { allPromiseProps, getRouteMetadata } from '~/lib/utils';
 import { BasicTablePropertiesPageContent } from './BasicTablePropertiesPageContent';
+import { ThemeDefaultPropsExample } from './ThemeDefaultPropsExample';
 
 const PATH: Route = '/examples/basic-table-properties';
 
 export const metadata = getRouteMetadata(PATH);
 
 export default async function BasicTablePropertiesExamplePage() {
-  const code = await readCodeFile<string>(`${PATH}/BasicTablePropertiesExample.tsx`);
+  const { code, themeCode, themeDefaultPropsCode } = await allPromiseProps({
+    code: readCodeFile<string>(`${PATH}/BasicTablePropertiesExample.tsx`),
+    themeCode: readCodeFile<string>(`${PATH}/theme.ts`),
+    themeDefaultPropsCode: readCodeFile<string>(`${PATH}/ThemeDefaultPropsExample.tsx`),
+  });
 
   return (
     <>
@@ -48,6 +54,31 @@ export default async function BasicTablePropertiesExamplePage() {
           above).
         </li>
       </UnorderedList>
+      <PageSubtitle value="Setting default properties in the theme" />
+      <Txt>
+        If most tables in your application share the same properties, you don’t have to repeat them over and over. Just
+        like Mantine components, {PRODUCT_NAME} reads{' '}
+        <ExternalLink to={`${MANTINE_LINK}/theming/default-props/`}>default properties</ExternalLink> from the{' '}
+        <Code>components</Code> object of the Mantine theme, under the <Code>DataTable</Code> key:
+      </Txt>
+      <CodeBlock fileName="theme.ts" code={themeCode} />
+      <Txt>
+        Pass the theme to your <Code>MantineProvider</Code> as usual, and all tables will use these properties by
+        default. The properties you pass to a table always take precedence over the ones in the theme; in the example
+        below, the second table overrides some of them:
+      </Txt>
+      <ThemeDefaultPropsExample />
+      <CodeBlock code={themeDefaultPropsCode} />
+      <Txt info>
+        Any DataTable property can be set in the theme, including{' '}
+        <InternalLink to="/examples/default-column-properties">
+          <Code>defaultColumnProps</Code>
+        </InternalLink>
+        . You can also provide a function receiving the theme and returning the default properties. Keep in mind that
+        default properties are shallow-merged with the ones passed to a table, so an object property such as{' '}
+        <Code>classNames</Code>, <Code>styles</Code> or <Code>defaultColumnProps</Code> passed to a table replaces the
+        one set in the theme instead of being merged with it.
+      </Txt>
       <PageSubtitle value="Other table properties" />
       <Txt>
         Since {PRODUCT_NAME} passes unknown properties down to the Mantine Table component, you can also use other{' '}

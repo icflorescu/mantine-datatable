@@ -1,4 +1,11 @@
-import { Box, DirectionProvider, MantineProvider } from '@mantine/core';
+import {
+  Box,
+  createTheme,
+  DirectionProvider,
+  MantineProvider,
+  type MantineTheme,
+  type MantineThemeOverride,
+} from '@mantine/core';
 import { useState } from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
@@ -794,6 +801,75 @@ describe('styling', () => {
     await expect.element(page.getByRole('cell', { name: 'Ada' })).toBeVisible();
     expect(bodyRows().map((r) => r.element().classList.contains('senior'))).toEqual([false, false, true, false, true]);
     expect(getComputedStyle(bodyRows()[0].element()).fontStyle).toBe('italic');
+  });
+});
+
+describe('theme default props', () => {
+  function renderWithTheme(theme: MantineThemeOverride, props: Partial<DataTableProps<Person>> = {}) {
+    const tableProps = { records: people, columns, ...props } as DataTableProps<Person>;
+    return render(
+      <MantineProvider theme={theme}>
+        <DataTable {...tableProps} />
+      </MantineProvider>
+    );
+  }
+
+  const themeWithDefaultProps = createTheme({
+    components: {
+      DataTable: {
+        defaultProps: {
+          withTableBorder: true,
+          withColumnBorders: true,
+          noRecordsText: 'Nothing here',
+          verticalAlign: 'top',
+        },
+      },
+    },
+  });
+
+  const root = () => page.getByRole('table').element().closest('.mantine-datatable')!;
+
+  test('applies default props set in the Mantine theme', async () => {
+    await renderWithTheme(themeWithDefaultProps, { records: [] });
+    await expect.element(page.getByText('Nothing here')).toBeVisible();
+    expect(root()).toHaveClass('mantine-datatable-with-border');
+    expect(page.getByRole('table').element()).toHaveClass('mantine-datatable-vertical-align-top');
+    // props DataTable doesn't handle itself are passed down to the Mantine Table
+    expect(document.querySelector('thead th')).toHaveAttribute('data-with-column-border');
+  });
+
+  test('lets the props passed to the component take precedence over the theme default props', async () => {
+    await renderWithTheme(themeWithDefaultProps, {
+      records: [],
+      withTableBorder: false,
+      withColumnBorders: false,
+      noRecordsText: 'No people',
+    });
+    await expect.element(page.getByText('No people')).toBeVisible();
+    expect(page.getByText('Nothing here').query()).toBeNull();
+    expect(root()).not.toHaveClass('mantine-datatable-with-border');
+    expect(document.querySelector('thead th')).not.toHaveAttribute('data-with-column-border');
+  });
+
+  test('falls back to the theme default props for props set to undefined', async () => {
+    await renderWithTheme(themeWithDefaultProps, { records: [], noRecordsText: undefined, verticalAlign: undefined });
+    await expect.element(page.getByText('Nothing here')).toBeVisible();
+    expect(page.getByRole('table').element()).toHaveClass('mantine-datatable-vertical-align-top');
+  });
+
+  test('resolves theme default props defined as a function of the theme', async () => {
+    await renderWithTheme(
+      createTheme({
+        primaryColor: 'grape',
+        components: {
+          DataTable: {
+            defaultProps: (theme: MantineTheme) => ({ noRecordsText: `No records (${theme.primaryColor})` }),
+          },
+        },
+      }),
+      { records: [] }
+    );
+    await expect.element(page.getByText('No records (grape)')).toBeVisible();
   });
 });
 
