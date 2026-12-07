@@ -86,7 +86,9 @@ export default async function SortingExamplePage() {
         the <Code>unsorted</Code>, <Code>ascending</Code> and <Code>descending</Code> keys to the{' '}
         <Code>sortLabels</Code> property; omitted keys keep their English defaults.
         <br />
-        Sortable headers can be activated with both the <kbd>Enter</kbd> and <kbd>Space</kbd> keys.
+        The titles of sortable columns can be focused and activated with both the <kbd>Enter</kbd> and <kbd>Space</kbd>{' '}
+        keys, and the header cell of the column the records are sorted by gets an <Code>aria-sort</Code> attribute, so
+        that assistive technologies can announce the sort direction.
       </Txt>
       <Txt>Head over to the next example to discover more features.</Txt>
       <PageNavigation of={PATH} />

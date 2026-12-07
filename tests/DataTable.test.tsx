@@ -238,10 +238,10 @@ describe('sorting', () => {
   test('sorts with the Space key without scrolling the page', async () => {
     const onChange = vi.fn();
     await render(<SortableTable onChange={onChange} />);
-    const th = page.getByRole('button', { name: /First name/ }).element() as HTMLElement;
-    th.focus();
+    const sortButton = page.getByRole('button', { name: /First name/ }).element() as HTMLElement;
+    sortButton.focus();
     const event = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true });
-    th.dispatchEvent(event);
+    sortButton.dispatchEvent(event);
     expect(event.defaultPrevented).toBe(true);
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(onChange).toHaveBeenLastCalledWith(
@@ -263,6 +263,38 @@ describe('sorting', () => {
       nested.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
     }
     expect(onChange).not.toHaveBeenCalled();
+  });
+
+  test('exposes the sort direction with aria-sort on the sorted column header only (#874)', async () => {
+    await render(<SortableTable />);
+    const headerCell = (name: string) => header(name).element().closest('th')!;
+    await expect.element(headerCell('First name')).toHaveAttribute('aria-sort', 'ascending');
+    expect(headerCell('Age')).not.toHaveAttribute('aria-sort');
+
+    // clicking anywhere in the header cell, not just its title, still sorts
+    await page.getByRole('img', { name: 'Sorted ascending' }).click();
+    await expect.element(headerCell('First name')).toHaveAttribute('aria-sort', 'descending');
+
+    await page.getByRole('button', { name: 'Age' }).click();
+    await expect.element(headerCell('Age')).toHaveAttribute('aria-sort', 'descending');
+    expect(headerCell('First name')).not.toHaveAttribute('aria-sort');
+  });
+
+  test('keeps the column header role of sortable header cells, without nesting other controls in the sort button (#874)', async () => {
+    await renderDataTable({
+      columns: [{ accessor: 'firstName', sortable: true, toggleable: true, filter: 'First name filter' }],
+      sortStatus: { columnAccessor: 'firstName', direction: 'asc' },
+      onSortStatusChange: vi.fn(),
+    });
+    const sortButton = page.getByRole('button', { name: 'First name', exact: true });
+    await expect.element(sortButton).toBeVisible();
+    expect(sortButton.element()).toHaveAttribute('tabindex', '0');
+    expect(sortButton.element().querySelector('button, [tabindex]')).toBeNull();
+
+    const headerCell = sortButton.element().closest('th')!;
+    expect(headerCell).not.toHaveAttribute('role');
+    expect(headerCell).not.toHaveAttribute('tabindex');
+    expect(page.getByRole('button', { name: 'Filter First name' }).element().closest('th')).toBe(headerCell);
   });
 
   test('uses custom sort labels, falling back to the defaults for omitted ones', async () => {
