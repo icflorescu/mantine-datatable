@@ -1,9 +1,10 @@
 .mantine-datatable-row-selector-cell {
   position: sticky;
   z-index: 1;
-  width: var(--mantine-datatable-selection-cell-width, 44px);
-  min-width: var(--mantine-datatable-selection-cell-width, 44px);
-  max-width: var(--mantine-datatable-selection-cell-width, 44px);
+  box-sizing: content-box;
+  width: var(--mantine-datatable-selection-checkbox-width);
+  min-width: var(--mantine-datatable-selection-checkbox-width);
+  max-width: var(--mantine-datatable-selection-checkbox-width);
   left: 0;
   text-align: center;
   padding: var(--table-vertical-spacing) var(--table-horizontal-spacing, var(--mantine-spacing-xs));

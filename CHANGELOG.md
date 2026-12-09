@@ -6,6 +6,7 @@ Minor versions that are not listed in the changelog are bug fixes and small impr
 ## 9.9.2 (unreleased)
 
 - Fix issue [#658](https://github.com/icflorescu/mantine-datatable/issues/658) - expanding a row could resize the table columns because the expansion cell spans all columns and its content participated in the table's automatic layout; the expansion content is now contained on the inline axis so it no longer affects column widths
+- Fix issue [#775](https://github.com/icflorescu/mantine-datatable/issues/775) - the selection column reserved a fixed 24px for the checkbox regardless of its actual size, leaving a small unused gap after the default `sm` checkbox; the column now fits the rendered checkbox, honoring `selectionCheckboxProps.size` and `allRecordsSelectionCheckboxProps.size`, with the table's horizontal spacing and the optional column border added on top
 
 ## 9.9.1 (2026-12-09)
 

@@ -430,7 +430,10 @@ describe('selection', () => {
     for (const cell of selectorCells()) {
       const style = getComputedStyle(cell);
       const shadow = getComputedStyle(cell, '::after');
-      expect(style.width).toBe('44px');
+      const checkbox = cell.querySelector('input[type="checkbox"]')!;
+      expect(style.boxSizing).toBe('content-box');
+      expect(style.width).toBe('20px');
+      expect(style.width).toBe(getComputedStyle(checkbox).width);
       expect(style.paddingTop).toBe('7px');
       expect(style.paddingLeft).toBe('10px');
       expect(shadow.width).toBe('10px');
@@ -448,11 +451,34 @@ describe('selection', () => {
     for (const cell of selectorCells()) {
       const style = getComputedStyle(cell);
       const shadow = getComputedStyle(cell, '::after');
-      expect(style.width).toBe('88px');
+      expect(style.width).toBe('20px');
       expect(style.paddingTop).toBe('20px');
       expect(style.paddingLeft).toBe('32px');
       expect(shadow.width).toBe('32px');
       expect(shadow.right).toBe('-32px');
+    }
+  });
+
+  test('selection cells follow the selection checkbox size', async () => {
+    await renderDataTable({
+      selectedRecords: [],
+      onSelectedRecordsChange: () => {},
+      selectionCheckboxProps: { size: 'xs' },
+    });
+    for (const cell of selectorCells()) {
+      expect(getComputedStyle(cell).width).toBe('16px');
+    }
+  });
+
+  test('selection cells fit the largest of the header and row checkboxes', async () => {
+    await renderDataTable({
+      selectedRecords: [],
+      onSelectedRecordsChange: () => {},
+      selectionCheckboxProps: { size: 'xs' },
+      allRecordsSelectionCheckboxProps: { size: 'lg' },
+    });
+    for (const cell of selectorCells()) {
+      expect(getComputedStyle(cell).width).toBe('30px');
     }
   });
 });
