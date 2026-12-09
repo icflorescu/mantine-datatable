@@ -17,10 +17,10 @@
   }
 
   .mantine-datatable-scroll-area {
-    display: block;
+    display: block !important;
     flex: none;
     min-height: 0;
-    overflow: visible;
+    overflow: visible !important;
   }
 
   .mantine-datatable-scroll-area-viewport {
@@ -36,6 +36,15 @@
   .mantine-datatable-scroll-area-corner,
   .mantine-datatable-scroll-area-shadow,
   .mantine-datatable-loader {
+    display: none !important;
+  }
+
+  /* Pinned columns and selector cells draw the same scroll shadow with
+     pseudo-elements; hide those too now that the cells are no longer sticky */
+  .mantine-datatable [data-pinned-shadow]::after,
+  .mantine-datatable-header-selector-cell::after,
+  .mantine-datatable-row-selector-cell::after,
+  .mantine-datatable-footer-selector-placeholder-cell::after {
     display: none !important;
   }
 
