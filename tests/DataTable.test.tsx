@@ -599,6 +599,81 @@ describe('row expansion', () => {
     await expect.element(page.getByText('Details for Grace')).not.toBeInTheDocument();
   });
 
+  test('removes a collapsing row when its transition ends, not after a fixed duration', async () => {
+    // initially expanded so that the content is at full height right away
+    // (expanding it first would take the whole 5s transition)
+    await renderDataTable({
+      rowExpansion: {
+        content,
+        initiallyExpanded: ({ record }) => record.id === 1,
+        collapseProps: { transitionDuration: 5000 },
+      },
+    });
+    await expect.element(page.getByText('Details for Ada')).toBeVisible();
+    await page.getByRole('button', { name: 'Collapse Ada' }).click();
+    // wait until Collapse has started the transition (it first waits for animation frames)
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(document.querySelector('.mantine-datatable-row-expansion-cell')).not.toBeNull();
+    // the row should be removed as soon as the height transition reports its end,
+    // instead of lingering until a timer set to the full transition duration fires
+    document
+      .querySelector('.mantine-datatable-row-expansion-cell > div')!
+      .dispatchEvent(new TransitionEvent('transitionend', { propertyName: 'height', bubbles: true }));
+    await vi.waitFor(
+      () => {
+        expect(document.querySelector('.mantine-datatable-row-expansion-cell')).toBeNull();
+      },
+      { timeout: 1000, interval: 20 }
+    );
+  });
+
+  test('removes a row promptly when the transition duration is 0', async () => {
+    await renderDataTable({ rowExpansion: { content, collapseProps: { transitionDuration: 0 } } });
+    await page.getByRole('cell', { name: 'Ada' }).click();
+    await expect.element(page.getByText('Details for Ada')).toBeVisible();
+    await page.getByRole('button', { name: 'Collapse Ada' }).click();
+    const startedAt = performance.now();
+    await expect.element(page.getByText('Details for Ada')).not.toBeInTheDocument();
+    // with no transition running, the expansion rows must not linger for the default duration
+    expect(performance.now() - startedAt).toBeLessThan(120);
+  });
+
+  test('animates row expansion instead of showing the content at full height instantly', async () => {
+    await renderDataTable({ rowExpansion: { content, collapseProps: { transitionDuration: 1000 } } });
+    const heights: number[] = [];
+    const cell = document.querySelector('tbody td') as HTMLElement;
+    const sampling = (async () => {
+      const startedAt = performance.now();
+      while (performance.now() - startedAt < 700) {
+        const collapseEl = document.querySelector('.mantine-datatable-row-expansion-cell > div') as HTMLElement | null;
+        if (collapseEl) {
+          heights.push(collapseEl.offsetHeight);
+        }
+        await new Promise((resolve) => setTimeout(resolve, 5));
+      }
+    })();
+    cell.click();
+    await sampling;
+    // the content must be mounted collapsed and then grow through intermediate
+    // heights; if the collapsed mount is skipped it appears at full height at once
+    expect(heights).toContain(0);
+    expect(heights.some((height) => height > 0 && height < Math.max(...heights))).toBe(true);
+  });
+
+  test('keeps a row expanded when it is re-expanded while collapsing', async () => {
+    await renderDataTable({ rowExpansion: { content, collapseProps: { transitionDuration: 600 } } });
+    await page.getByRole('cell', { name: 'Ada' }).click();
+    await expect.element(page.getByText('Details for Ada')).toBeVisible();
+    await page.getByRole('cell', { name: 'Ada' }).click();
+    // re-expand before the collapse transition has ended
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    await page.getByRole('cell', { name: 'Ada' }).click();
+    // wait past both the would-be collapse fallback timer and the expand transition end:
+    // neither must remove the re-expanded row
+    await new Promise((resolve) => setTimeout(resolve, 900));
+    await expect.element(page.getByText('Details for Ada')).toBeVisible();
+  });
+
   test('expands rows initially', async () => {
     await renderDataTable({ rowExpansion: { content, initiallyExpanded: ({ record }) => record.id === 4 } });
     await expect.element(page.getByText('Details for Linus')).toBeVisible();
