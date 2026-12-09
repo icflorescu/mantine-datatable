@@ -127,7 +127,7 @@ const ROOT_URL = `${process.env.GITHUB_PAGES === 'TRUE' ? WEBSITE_LINK : ''}/use
 
 export function TrustedBy() {
   return (
-    <div className={classes.root}>
+    <div className={classes.root} data-trusted-by>
       <h2 className={classes.title}>{PRODUCT_NAME} is used and trusted by</h2>
       <Container className={classes.links}>
         {ITEMS.map(({ name, logo: { base, ext, themed, scale, shift: imageShift }, link, showText, shift }) => {

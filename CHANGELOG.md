@@ -3,6 +3,12 @@
 The following is a list of notable changes to the Mantine DataTable component.  
 Minor versions that are not listed in the changelog are bug fixes and small improvements.
 
+## 9.9.1 (2026-12-09)
+
+- Fix issue [#699](https://github.com/icflorescu/mantine-datatable/issues/699) - rows are cut off when printing long, vertically scrollable tables; the new print stylesheet releases the height and overflow constraints so all rows are printed, repeats the table header on every page, and turns sticky pinned columns, selection cells and the footer into static elements, hiding their scroll shadows; thanks to [Prashant Sharma](https://github.com/Kakahaja07) for [PR #880](https://github.com/icflorescu/mantine-datatable/pull/880)
+- Add a [printing example](https://icflorescu.github.io/mantine-datatable/examples/printing/) to the documentation, with a 200-record table, a print button and toggles for pinned columns and row selection
+- Add [Homarr](https://homarr.dev/) to the list of projects using Mantine DataTable
+
 ## 9.9.0 (2026-12-07)
 
 - Fix issue [#876](https://github.com/icflorescu/mantine-datatable/issues/876) - add `filterIcons` property to customize the icons of the column filter buttons; the new `DataTableFilterIcons` type is exported, and the `sortIcons` keys are now optional as well, falling back to the default icons, thanks to [Asish Kumar](https://github.com/officialasishkumar) for [PR #877](https://github.com/icflorescu/mantine-datatable/pull/877)

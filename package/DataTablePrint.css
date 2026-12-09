@@ -1,0 +1,74 @@
+/*
+ * Printing a long table: the browser repeats the table header on every page,
+ * so the on-screen height/scroll constraints must not clip the table to its
+ * screen height, otherwise the last rows are cut off by the repeated headers.
+ * Release those constraints in print and let the table paginate naturally.
+ * The `!important` flags are needed because the root height and the scroll
+ * viewport overflow are set as inline styles.
+ */
+@media print {
+  .mantine-datatable {
+    display: block;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible;
+    box-shadow: none !important;
+  }
+
+  .mantine-datatable-scroll-area {
+    display: block !important;
+    flex: none;
+    min-height: 0;
+    overflow: visible !important;
+  }
+
+  .mantine-datatable-scroll-area-viewport {
+    flex: none;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0;
+    overflow: visible !important;
+  }
+
+  .mantine-datatable-scroll-area-scrollbar,
+  .mantine-datatable-scroll-area-thumb,
+  .mantine-datatable-scroll-area-corner,
+  .mantine-datatable-scroll-area-shadow,
+  .mantine-datatable-loader {
+    display: none !important;
+  }
+
+  /* Pinned columns and selector cells draw the same scroll shadow with
+     pseudo-elements; hide those too now that the cells are no longer sticky */
+  .mantine-datatable [data-pinned-shadow]::after,
+  .mantine-datatable-header-selector-cell::after,
+  .mantine-datatable-row-selector-cell::after,
+  .mantine-datatable-footer-selector-placeholder-cell::after {
+    display: none !important;
+  }
+
+  /* Sticky positioning is a screen scrolling aid; in print the header and
+     footer repeat as table header/footer groups instead */
+  .mantine-datatable-header,
+  .mantine-datatable-footer,
+  .mantine-datatable-header-selector-cell,
+  .mantine-datatable-row-selector-cell,
+  .mantine-datatable-footer-selector-placeholder-cell,
+  .mantine-datatable th[data-pinned],
+  .mantine-datatable td[data-pinned] {
+    position: static !important;
+  }
+
+  .mantine-datatable-table thead {
+    display: table-header-group;
+  }
+
+  .mantine-datatable-table tfoot {
+    display: table-footer-group;
+  }
+
+  .mantine-datatable-table tr {
+    break-inside: avoid;
+  }
+}

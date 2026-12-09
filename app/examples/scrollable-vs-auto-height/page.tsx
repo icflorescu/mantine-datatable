@@ -34,6 +34,11 @@ export default async function ScrollableVsAutoHeightExamplePage() {
         Thus, setting the component <Code>height</Code> or placing it inside a height-restricted container will make it{' '}
         <em>vertically scrollable</em>, with a sticky header. Otherwise, the table simply grows to fit its content.
       </Txt>
+      <Txt>
+        When printing a vertically scrollable table, the height and overflow constraints are released automatically, so
+        the entire table is printed and the header repeats on every page. See the{' '}
+        <InternalLink to="/examples/printing">printing example</InternalLink>.
+      </Txt>
       <Txt info title="Heads up">
         The DataTable will always be <em>horizontally scrollable</em> if its content is wider than its container.
       </Txt>
