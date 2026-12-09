@@ -3,6 +3,10 @@
 The following is a list of notable changes to the Mantine DataTable component.  
 Minor versions that are not listed in the changelog are bug fixes and small improvements.
 
+## 9.9.2 (unreleased)
+
+- Fix issue [#658](https://github.com/icflorescu/mantine-datatable/issues/658) - expanding a row could resize the table columns because the expansion cell spans all columns and its content participated in the table's automatic layout; the expansion content is now contained on the inline axis so it no longer affects column widths
+
 ## 9.9.1 (2026-12-09)
 
 - Fix issue [#699](https://github.com/icflorescu/mantine-datatable/issues/699) - rows are cut off when printing long, vertically scrollable tables; the new print stylesheet releases the height and overflow constraints so all rows are printed, repeats the table header on every page, and turns sticky pinned columns, selection cells and the footer into static elements, hiding their scroll shadows; thanks to [Prashant Sharma](https://github.com/Kakahaja07) for [PR #880](https://github.com/icflorescu/mantine-datatable/pull/880)
