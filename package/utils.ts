@@ -1,4 +1,5 @@
 import type { DropResult } from '@hello-pangea/dnd';
+import type { CSSProperties } from 'react';
 import type { DataTableColumn, DataTableColumnGroup } from './types';
 
 /**
@@ -217,6 +218,97 @@ export function getGroupsAtDepth<T>(
   }
 
   return result;
+}
+
+/**
+ * Parses a width value expressed in pixels (a number, a bare numeric string,
+ * or a `<number>px` string) into a number; returns `undefined` for any other unit.
+ */
+export function parsePixelWidth(value: string | number): number | undefined {
+  if (typeof value === 'number') return value;
+  const match = value.trim().match(/^(-?\d+(?:\.\d+)?)(px)?$/);
+  return match ? Number(match[1]) : undefined;
+}
+
+function isLengthLikeWidth(value: string | number): boolean {
+  if (typeof value === 'number') return true;
+  const trimmed = value.trim();
+  return (
+    /^-?\d+(?:\.\d+)?(px|rem|em|%|vw|vh|vmin|vmax|svw|svh|lvw|lvh|dvw|dvh|ch|ex|cm|mm|in|pt|pc)?$/i.test(trimmed) ||
+    /^(calc|min|max|clamp|var)\(/i.test(trimmed)
+  );
+}
+
+function toCssLength(value: string | number): string {
+  if (typeof value === 'number') return `${value}px`;
+  const trimmed = value.trim();
+  return /^-?\d+(?:\.\d+)?$/.test(trimmed) ? `${trimmed}px` : trimmed;
+}
+
+/**
+ * Resolves the smaller of a column `width` and `maxWidth`: when both are pixel
+ * values the smaller operand wins as-is, otherwise a CSS `min()` expression is
+ * returned so mixed units (e.g. `20rem` vs `200px`) are compared by the browser.
+ * Returns `undefined` when either value is not length-like (e.g. `auto`,
+ * `max-content`), in which case callers fall back to plain `width` + `maxWidth`.
+ */
+function resolveCappedWidth(width: string | number, maxWidth: string | number): string | number | undefined {
+  const widthPx = parsePixelWidth(width);
+  const maxWidthPx = parsePixelWidth(maxWidth);
+  if (widthPx !== undefined && maxWidthPx !== undefined) {
+    return widthPx <= maxWidthPx ? width : maxWidth;
+  }
+  if (isLengthLikeWidth(width) && isLengthLikeWidth(maxWidth)) {
+    return `min(${toCssLength(width)}, ${toCssLength(maxWidth)})`;
+  }
+  return undefined;
+}
+
+/**
+ * Computes the `width`/`minWidth`/`maxWidth` style for a table cell from the
+ * column `width` and `maxWidth` properties.
+ *
+ * - A column with only `maxWidth` shrinks naturally to fit its content (or the
+ *   available space) and is merely prevented from growing wider than `maxWidth`.
+ *   For single-line content (`ellipsis` or `noWrap`) this is expressed as
+ *   `width: 0` + `max-width`: a specified width of `0` makes the column's
+ *   preferred width min(content, `maxWidth`) while keeping it out of the
+ *   browser's distribution of leftover table width, which would otherwise
+ *   stretch a plain `max-width` cell beyond its cap in definite-width tables
+ *   (a well-known Chromium auto-layout quirk that the `width: 0` trick works
+ *   around). Wrapping content keeps a plain `max-width`, since a specified
+ *   `width: 0` would collapse such a column to its longest word.
+ * - A column with only `width` keeps the historical behavior: the width is locked
+ *   (`width` = `minWidth` = `maxWidth`) unless `lockWidth` is false.
+ * - A column with both gets a fixed width of the smaller of the two values when
+ *   `lockWidth` is true (`maxWidth` caps `width`); otherwise `width` is merely
+ *   preferred, still capped by `maxWidth`.
+ *
+ * `lockWidth` is false for resizable column headers, where locking the width
+ * would fight the user's drag gestures; row and footer cells always lock.
+ * `singleLine` should be true when the column content cannot wrap (i.e. the
+ * column has `ellipsis` or `noWrap` set).
+ */
+export function getColumnWidthStyle(
+  width: string | number | undefined,
+  maxWidth: string | number | undefined,
+  lockWidth = true,
+  singleLine = false
+): CSSProperties {
+  if (width !== undefined && maxWidth !== undefined) {
+    const cappedWidth = resolveCappedWidth(width, maxWidth);
+    if (cappedWidth === undefined) return { width, maxWidth };
+    return lockWidth
+      ? { width: cappedWidth, minWidth: cappedWidth, maxWidth: cappedWidth }
+      : { width: cappedWidth, maxWidth };
+  }
+  if (width !== undefined) {
+    return lockWidth ? { width, minWidth: width, maxWidth: width } : { width };
+  }
+  if (maxWidth !== undefined) {
+    return singleLine ? { width: 0, maxWidth } : { maxWidth };
+  }
+  return {};
 }
 
 /**

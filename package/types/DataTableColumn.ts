@@ -128,6 +128,17 @@ export type DataTableColumn<T = Record<string, unknown>> = {
   width?: string | number;
 
   /**
+   * Maximum column width.
+   * Unlike `width`, which fixes the column width, a column with only `maxWidth` shrinks
+   * naturally to fit its content (or the available space) and is merely prevented from
+   * growing wider than this value. This pairs well with `ellipsis`: long content is
+   * truncated once the maximum width is reached, while short content doesn't leave
+   * unused space behind. If both `width` and `maxWidth` are set, `maxWidth` caps the
+   * width and takes precedence over it as an upper bound.
+   */
+  maxWidth?: string | number;
+
+  /**
    * If true, column will not be visible.
    */
   hidden?: boolean;

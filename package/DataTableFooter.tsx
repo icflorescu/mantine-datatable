@@ -39,6 +39,7 @@ export function DataTableFooter<T>({
             visibleMediaQuery,
             textAlign,
             width,
+            maxWidth,
             footer,
             footerClassName,
             footerStyle,
@@ -55,6 +56,7 @@ export function DataTableFooter<T>({
               visibleMediaQuery={visibleMediaQuery}
               textAlign={textAlign}
               width={width}
+              maxWidth={maxWidth}
               title={footer}
               noWrap={noWrap}
               ellipsis={ellipsis}

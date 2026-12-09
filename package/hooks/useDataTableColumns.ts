@@ -1,5 +1,6 @@
 import { type RefObject, useMemo } from 'react';
 import type { DataTableColumn } from '../types/DataTableColumn';
+import { parsePixelWidth } from '../utils';
 import { type DataTableColumnPinning, useDataTableColumnPinning } from './useDataTableColumnPinning';
 import { useDataTableColumnReorder } from './useDataTableColumnReorder';
 import { useDataTableColumnResize } from './useDataTableColumnResize';
@@ -169,7 +170,13 @@ export const useDataTableColumns = <T>({
       if (typeof w !== 'string') continue;
       const n = parseInt(w, 10);
       if (Number.isNaN(n)) continue;
-      sum += n;
+      // Rendered cell widths are capped by `maxWidth`, so the table width must
+      // be summed from capped widths; otherwise the fixed layout stretches
+      // columns proportionally to fill the uncapped total, violating the cap.
+      // Non-pixel `maxWidth` values (rem, %, ...) can't be summed reliably and
+      // are ignored here, matching the pixel-only nature of the locked layout.
+      const maxN = col.maxWidth === undefined ? undefined : parsePixelWidth(col.maxWidth);
+      sum += maxN !== undefined ? Math.min(n, maxN) : n;
     }
     return sum > 0 ? sum : null;
   }, [isLocked, effectiveColumns]);

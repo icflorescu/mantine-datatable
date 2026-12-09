@@ -282,6 +282,9 @@ export function DataTableHeader<T>({
             visibleMediaQuery,
             textAlign,
             width,
+            maxWidth,
+            ellipsis,
+            noWrap,
             title,
             sortable,
             draggable,
@@ -308,6 +311,9 @@ export function DataTableHeader<T>({
               visibleMediaQuery={visibleMediaQuery}
               textAlign={textAlign}
               width={width}
+              maxWidth={maxWidth}
+              ellipsis={ellipsis}
+              noWrap={noWrap}
               title={title}
               sortable={sortable}
               draggable={draggable}

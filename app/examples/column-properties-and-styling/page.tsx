@@ -55,6 +55,15 @@ export default async function ColumnPropertiesAndStylingExamplePage() {
           Desired column width.
         </li>
         <li>
+          <Code>maxWidth: number | string</Code>
+          <br />
+          Maximum column width. Unlike <Code>width</Code>, which fixes the column width, a column with only{' '}
+          <Code>maxWidth</Code> shrinks naturally to fit its content (or the available space) and is merely prevented
+          from growing wider than this value. This pairs well with <Code>ellipsis</Code>: long content is truncated once
+          the maximum width is reached, while short content doesn’t leave unused space behind. If both{' '}
+          <Code>width</Code> and <Code>maxWidth</Code> are set, <Code>maxWidth</Code> caps the width.
+        </li>
+        <li>
           <Code>ellipsis: boolean</Code>
           <br />
           If <Code>true</Code>, cell content in this column will not wrap to multiple lines and will be truncated with

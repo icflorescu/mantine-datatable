@@ -13,7 +13,7 @@ import { IconGripVertical } from './icons/IconGripVertical';
 import { IconX } from './icons/IconX';
 import type { DataTableColumn, DataTableFilterIcons, DataTableSortProps } from './types';
 import { ELLIPSIS, NOWRAP, TEXT_ALIGN_CENTER, TEXT_ALIGN_LEFT, TEXT_ALIGN_RIGHT } from './utilityClasses';
-import { humanize } from './utils';
+import { getColumnWidthStyle, humanize } from './utils';
 
 type DataTableHeaderCellProps<T> = {
   className: string | undefined;
@@ -38,6 +38,9 @@ type DataTableHeaderCellProps<T> = {
   | 'resizable'
   | 'textAlign'
   | 'width'
+  | 'maxWidth'
+  | 'ellipsis'
+  | 'noWrap'
   | 'filter'
   | 'filterPopoverProps'
   | 'filterPopoverDisableClickOutside'
@@ -64,6 +67,9 @@ export function DataTableHeaderCell<T>({
   sortLabels,
   textAlign,
   width,
+  maxWidth,
+  ellipsis,
+  noWrap,
   sortStatus,
   onSortStatusChange,
   filter,
@@ -178,10 +184,9 @@ export function DataTableHeaderCell<T>({
         className
       )}
       style={[
-        {
-          width,
-          ...(!resizable ? { minWidth: width, maxWidth: width } : {}),
-        },
+        // Resizable headers don't lock the width (that would fight drag gestures),
+        // but a declared `maxWidth` still caps the column.
+        getColumnWidthStyle(width, maxWidth, !resizable, !!(ellipsis || noWrap)),
         style,
         pinnedInfo && {
           position: 'sticky',
