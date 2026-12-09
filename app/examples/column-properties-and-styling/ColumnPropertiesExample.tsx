@@ -34,8 +34,9 @@ export function ColumnPropertiesExample() {
           // 👇 using dot-notation to access nested object property
           accessor: 'department.company.name',
           title: 'Company',
-          width: 150,
-          // 👇 truncate with ellipsis if text overflows the available width
+          // 👇 no wider than 150px, but free to shrink when a company name is short
+          maxWidth: 150,
+          // 👇 truncate with ellipsis if text overflows the maximum width
           ellipsis: true,
         },
         {

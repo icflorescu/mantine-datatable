@@ -105,11 +105,12 @@ export default async function RecordsSelectionExamplePage() {
       <DisabledRecordsExample />
       <PageSubtitle value="Customizing the selection column className and style" />
       <Txt>
-        By default, the selection column is <Code>44px</Code> wide — the space needed for the checkbox plus the default{' '}
-        <Code>xs</Code> horizontal spacing on each side. Its width and padding follow the table’s{' '}
-        <Code>horizontalSpacing</Code> and <Code>verticalSpacing</Code>. If you need a different width, or you need to
-        customize the column for other reasons, you can do so by providing the <Code>selectionColumnClassName</Code>{' '}
-        and/or <Code>selectionColumnStyle</Code> properties:
+        By default, the selection column is just wide enough for the checkbox plus the table’s{' '}
+        <Code>horizontalSpacing</Code> on each side (40px for the default <Code>sm</Code> checkbox and <Code>xs</Code>{' '}
+        spacing, plus the column border when <Code>withColumnBorders</Code> is used). Its width follows the checkbox
+        size, as well as the table’s <Code>horizontalSpacing</Code> and <Code>verticalSpacing</Code>. If you need a
+        different width, or you need to customize the column for other reasons, you can do so by providing the{' '}
+        <Code>selectionColumnClassName</Code> and/or <Code>selectionColumnStyle</Code> properties:
       </Txt>
       <CodeBlock code={code['CustomColumnStyleExample.tsx']} />
       <CustomColumnStyleExample />

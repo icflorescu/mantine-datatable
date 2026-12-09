@@ -42,6 +42,7 @@
 
   --mantine-datatable-header-height: 0;
   --mantine-datatable-footer-height: 0;
+  --mantine-datatable-selection-checkbox-width: calc(1.25rem * var(--mantine-scale));
   --mantine-datatable-selection-column-width: 0;
   --mantine-datatable-top-shadow-opacity: 0;
   --mantine-datatable-left-shadow-opacity: 0;
@@ -98,19 +99,18 @@
   overflow: visible;
 }
 
-/* Selection column width tracks the table's horizontal cell spacing */
+/* The selection column is exactly as wide as its checkbox. `content-box` lets
+   the table's horizontal spacing (cell padding) and the optional column border
+   add up on top, instead of reducing the space available to the checkbox. */
 .mantine-datatable th[data-accessor='__selection__'],
 .mantine-datatable td[data-accessor='__selection__'] {
-  width: var(--mantine-datatable-selection-cell-width, 44px) !important;
-  min-width: var(--mantine-datatable-selection-cell-width, 44px) !important;
-  max-width: var(--mantine-datatable-selection-cell-width, 44px) !important;
+  box-sizing: content-box;
+  width: var(--mantine-datatable-selection-checkbox-width) !important;
+  min-width: var(--mantine-datatable-selection-checkbox-width) !important;
+  max-width: var(--mantine-datatable-selection-checkbox-width) !important;
 }
 
 .mantine-datatable-table {
-  --mantine-datatable-selection-cell-width: calc(
-    1.5rem * var(--mantine-scale, 1) + 2 * var(--table-horizontal-spacing, var(--mantine-spacing-xs))
-  );
-
   border-collapse: separate;
   border-spacing: 0;
   color: inherit;

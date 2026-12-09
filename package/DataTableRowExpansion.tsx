@@ -16,7 +16,7 @@ export function DataTableRowExpansion({
   content,
   collapseProps,
 }: DataTableRowExpansionProps): JSX.Element | null {
-  const { expanded, visible } = useRowExpansionStatus(open, collapseProps?.transitionDuration);
+  const { expanded, visible, onTransitionEnd } = useRowExpansionStatus(open, collapseProps?.transitionDuration);
 
   return visible ? (
     <>
@@ -24,7 +24,7 @@ export function DataTableRowExpansion({
       <TableTr />
       <TableTr>
         <TableTd className="mantine-datatable-row-expansion-cell" colSpan={colSpan}>
-          <Collapse expanded={expanded} {...collapseProps}>
+          <Collapse expanded={expanded} {...collapseProps} onTransitionEnd={onTransitionEnd}>
             <div className="mantine-datatable-row-expansion-cell-content">{content()}</div>
           </Collapse>
         </TableTd>

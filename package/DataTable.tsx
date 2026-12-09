@@ -1,4 +1,4 @@
-import { Box, type MantineSize, Table, useProps } from '@mantine/core';
+import { Box, type CheckboxProps, type MantineSize, rem, Table, useProps } from '@mantine/core';
 import { useMergedRef } from '@mantine/hooks';
 import clsx from 'clsx';
 import { type JSX, type RefObject, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
@@ -22,6 +22,15 @@ import {
 import type { DataTableColumn, DataTableProps } from './types';
 import { TEXT_SELECTION_DISABLED } from './utilityClasses';
 import { differenceBy, flattenColumns, getRecordId, uniqBy } from './utils';
+
+// Mirrors Mantine's `--checkbox-size-*` values (Checkbox.module.css).
+const CHECKBOX_SIZE: Record<MantineSize, number> = { xs: 16, sm: 20, md: 24, lg: 30, xl: 36 };
+
+function getCheckboxWidth(size: CheckboxProps['size']): number | undefined {
+  if (size === undefined) return undefined;
+  if (typeof size === 'number') return size;
+  return CHECKBOX_SIZE[size as MantineSize];
+}
 
 export function DataTable<T>(props: DataTableProps<T>): JSX.Element {
   // Like Mantine components, read default props from the theme (`theme.components.DataTable.defaultProps`)
@@ -263,6 +272,14 @@ export function DataTable<T>(props: DataTableProps<T>): JSX.Element {
   const { lastSelectionChangeIndex, setLastSelectionChangeIndex } = useLastSelectionChangeIndex(recordIds);
   const selectorCellShadowVisible = selectionColumnVisible && !hasLeftPinned;
 
+  // The header and row checkboxes may be sized independently; the column has to fit the larger one.
+  const rowCheckboxWidth = getCheckboxWidth(selectionCheckboxProps?.size) ?? CHECKBOX_SIZE.sm;
+  const headerCheckboxWidth = getCheckboxWidth(allRecordsSelectionCheckboxProps?.size) ?? rowCheckboxWidth;
+  const selectionCheckboxWidth = rem(Math.max(rowCheckboxWidth, headerCheckboxWidth));
+  const selectionCheckboxCssVariables: Record<'--mantine-datatable-selection-checkbox-width', string> = {
+    '--mantine-datatable-selection-checkbox-width': selectionCheckboxWidth,
+  };
+
   const marginProperties = { m, my, mx, mt, mb, ml, mr };
 
   const TableWrapper = useCallback(
@@ -338,6 +355,7 @@ export function DataTable<T>(props: DataTableProps<T>): JSX.Element {
               )}
               style={[
                 styles?.table,
+                selectionCheckboxCssVariables,
                 dragToggle.isLocked ? { tableLayout: 'fixed' } : undefined,
                 dragToggle.tableWidth != null ? { width: `${dragToggle.tableWidth}px` } : undefined,
               ]}

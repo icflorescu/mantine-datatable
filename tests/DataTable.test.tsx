@@ -430,7 +430,10 @@ describe('selection', () => {
     for (const cell of selectorCells()) {
       const style = getComputedStyle(cell);
       const shadow = getComputedStyle(cell, '::after');
-      expect(style.width).toBe('44px');
+      const checkbox = cell.querySelector('input[type="checkbox"]')!;
+      expect(style.boxSizing).toBe('content-box');
+      expect(style.width).toBe('20px');
+      expect(style.width).toBe(getComputedStyle(checkbox).width);
       expect(style.paddingTop).toBe('7px');
       expect(style.paddingLeft).toBe('10px');
       expect(shadow.width).toBe('10px');
@@ -448,11 +451,34 @@ describe('selection', () => {
     for (const cell of selectorCells()) {
       const style = getComputedStyle(cell);
       const shadow = getComputedStyle(cell, '::after');
-      expect(style.width).toBe('88px');
+      expect(style.width).toBe('20px');
       expect(style.paddingTop).toBe('20px');
       expect(style.paddingLeft).toBe('32px');
       expect(shadow.width).toBe('32px');
       expect(shadow.right).toBe('-32px');
+    }
+  });
+
+  test('selection cells follow the selection checkbox size', async () => {
+    await renderDataTable({
+      selectedRecords: [],
+      onSelectedRecordsChange: () => {},
+      selectionCheckboxProps: { size: 'xs' },
+    });
+    for (const cell of selectorCells()) {
+      expect(getComputedStyle(cell).width).toBe('16px');
+    }
+  });
+
+  test('selection cells fit the largest of the header and row checkboxes', async () => {
+    await renderDataTable({
+      selectedRecords: [],
+      onSelectedRecordsChange: () => {},
+      selectionCheckboxProps: { size: 'xs' },
+      allRecordsSelectionCheckboxProps: { size: 'lg' },
+    });
+    for (const cell of selectorCells()) {
+      expect(getComputedStyle(cell).width).toBe('30px');
     }
   });
 });
@@ -571,6 +597,81 @@ describe('row expansion', () => {
     await page.getByRole('cell', { name: 'Grace' }).click();
     await page.getByRole('button', { name: 'Collapse Grace' }).click();
     await expect.element(page.getByText('Details for Grace')).not.toBeInTheDocument();
+  });
+
+  test('removes a collapsing row when its transition ends, not after a fixed duration', async () => {
+    // initially expanded so that the content is at full height right away
+    // (expanding it first would take the whole 5s transition)
+    await renderDataTable({
+      rowExpansion: {
+        content,
+        initiallyExpanded: ({ record }) => record.id === 1,
+        collapseProps: { transitionDuration: 5000 },
+      },
+    });
+    await expect.element(page.getByText('Details for Ada')).toBeVisible();
+    await page.getByRole('button', { name: 'Collapse Ada' }).click();
+    // wait until Collapse has started the transition (it first waits for animation frames)
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(document.querySelector('.mantine-datatable-row-expansion-cell')).not.toBeNull();
+    // the row should be removed as soon as the height transition reports its end,
+    // instead of lingering until a timer set to the full transition duration fires
+    document
+      .querySelector('.mantine-datatable-row-expansion-cell > div')!
+      .dispatchEvent(new TransitionEvent('transitionend', { propertyName: 'height', bubbles: true }));
+    await vi.waitFor(
+      () => {
+        expect(document.querySelector('.mantine-datatable-row-expansion-cell')).toBeNull();
+      },
+      { timeout: 1000, interval: 20 }
+    );
+  });
+
+  test('removes a row promptly when the transition duration is 0', async () => {
+    await renderDataTable({ rowExpansion: { content, collapseProps: { transitionDuration: 0 } } });
+    await page.getByRole('cell', { name: 'Ada' }).click();
+    await expect.element(page.getByText('Details for Ada')).toBeVisible();
+    await page.getByRole('button', { name: 'Collapse Ada' }).click();
+    const startedAt = performance.now();
+    await expect.element(page.getByText('Details for Ada')).not.toBeInTheDocument();
+    // with no transition running, the expansion rows must not linger for the default duration
+    expect(performance.now() - startedAt).toBeLessThan(120);
+  });
+
+  test('animates row expansion instead of showing the content at full height instantly', async () => {
+    await renderDataTable({ rowExpansion: { content, collapseProps: { transitionDuration: 1000 } } });
+    const heights: number[] = [];
+    const cell = document.querySelector('tbody td') as HTMLElement;
+    const sampling = (async () => {
+      const startedAt = performance.now();
+      while (performance.now() - startedAt < 700) {
+        const collapseEl = document.querySelector('.mantine-datatable-row-expansion-cell > div') as HTMLElement | null;
+        if (collapseEl) {
+          heights.push(collapseEl.offsetHeight);
+        }
+        await new Promise((resolve) => setTimeout(resolve, 5));
+      }
+    })();
+    cell.click();
+    await sampling;
+    // the content must be mounted collapsed and then grow through intermediate
+    // heights; if the collapsed mount is skipped it appears at full height at once
+    expect(heights).toContain(0);
+    expect(heights.some((height) => height > 0 && height < Math.max(...heights))).toBe(true);
+  });
+
+  test('keeps a row expanded when it is re-expanded while collapsing', async () => {
+    await renderDataTable({ rowExpansion: { content, collapseProps: { transitionDuration: 600 } } });
+    await page.getByRole('cell', { name: 'Ada' }).click();
+    await expect.element(page.getByText('Details for Ada')).toBeVisible();
+    await page.getByRole('cell', { name: 'Ada' }).click();
+    // re-expand before the collapse transition has ended
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    await page.getByRole('cell', { name: 'Ada' }).click();
+    // wait past both the would-be collapse fallback timer and the expand transition end:
+    // neither must remove the re-expanded row
+    await new Promise((resolve) => setTimeout(resolve, 900));
+    await expect.element(page.getByText('Details for Ada')).toBeVisible();
   });
 
   test('expands rows initially', async () => {
@@ -1220,5 +1321,198 @@ describe('column resizing', () => {
     resizeHandle('firstName')!.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
     await expect.poll(() => headerCell('firstName').style.width).toBe('');
     expect(headerCell('lastName').style.width).toBe(lastNameWidth);
+  });
+});
+
+describe('column maxWidth', () => {
+  const longText = 'A very long piece of text that goes on and on and on and on';
+  const recordsWith = (firstName: string, lastName: string): Person[] => [
+    { id: 1, firstName, lastName, age: 36, address: { city: 'London' } },
+  ];
+  const headerCell = (accessor: string) =>
+    document.querySelector<HTMLElement>(`thead th[data-accessor="${accessor}"]`)!;
+  const bodyCell = (columnIndex: number) => document.querySelectorAll<HTMLElement>('tbody td')[columnIndex]!;
+  const footerCell = (columnIndex: number) => document.querySelectorAll<HTMLElement>('tfoot th')[columnIndex]!;
+  const widthOf = (element: HTMLElement) => Math.round(element.getBoundingClientRect().width);
+
+  test('caps a column at maxWidth and truncates long ellipsis content', async () => {
+    await renderDataTable({
+      records: recordsWith(longText, longText),
+      columns: [
+        { accessor: 'firstName', ellipsis: true, maxWidth: 100 },
+        { accessor: 'lastName', ellipsis: true },
+      ],
+    });
+    await expect.element(header('First name')).toBeVisible();
+
+    const cappedHeader = headerCell('firstName');
+    const cappedBody = bodyCell(0);
+    // single-line (`ellipsis`) columns are capped via `width: 0` + `max-width`,
+    // so the width itself is not fixed above zero and nothing forces a minimum
+    expect(cappedHeader.style.width).toBe('0px');
+    expect(cappedHeader.style.minWidth).toBe('');
+    expect(cappedHeader.style.maxWidth).toBe('100px');
+    expect(cappedBody.style.width).toBe('0px');
+    expect(cappedBody.style.minWidth).toBe('');
+    expect(cappedBody.style.maxWidth).toBe('100px');
+
+    await expect.poll(() => widthOf(cappedHeader)).toBeLessThanOrEqual(120);
+    await expect.poll(() => widthOf(cappedBody)).toBeLessThanOrEqual(120);
+    expect(widthOf(cappedBody)).toBeGreaterThan(50);
+    // the long content is truncated instead of stretching the column
+    expect(cappedBody.scrollWidth).toBeGreaterThan(cappedBody.clientWidth);
+    // while the uncapped column is free to grow much wider than the cap
+    expect(widthOf(bodyCell(1))).toBeGreaterThan(widthOf(cappedBody) * 2);
+  });
+
+  test('shrinks below maxWidth when the content is short', async () => {
+    await renderDataTable({
+      records: recordsWith('Ada', longText),
+      columns: [{ accessor: 'firstName', ellipsis: true, maxWidth: 300 }, { accessor: 'lastName' }],
+    });
+    await expect.element(header('First name')).toBeVisible();
+
+    expect(headerCell('firstName').style.width).toBe('0px');
+    await expect.poll(() => widthOf(headerCell('firstName'))).toBeLessThan(300);
+    await expect.poll(() => widthOf(bodyCell(0))).toBeLessThan(300);
+    expect(widthOf(bodyCell(0))).toBeLessThan(widthOf(bodyCell(1)));
+  });
+
+  // The trailing automatic-width `age` column absorbs the leftover table width;
+  // when every column has a specified width, browsers distribute the leftover
+  // space across all of them regardless of `min-width`/`max-width` (pre-existing
+  // behavior that also applies to plain `width` columns).
+  test('caps a fixed width when width is larger than maxWidth', async () => {
+    await renderDataTable({
+      records: recordsWith(longText, longText),
+      columns: [
+        { accessor: 'firstName', width: 250, maxWidth: 100 },
+        { accessor: 'lastName', width: 100 },
+        { accessor: 'age' },
+      ],
+    });
+    await expect.element(header('First name')).toBeVisible();
+
+    expect(headerCell('firstName').style.width).toBe('100px');
+    expect(headerCell('firstName').style.maxWidth).toBe('100px');
+    expect(bodyCell(0).style.width).toBe('100px');
+    await expect.poll(() => widthOf(headerCell('firstName'))).toBeLessThanOrEqual(120);
+    await expect
+      .poll(() => Math.abs(widthOf(headerCell('firstName')) - widthOf(headerCell('lastName'))))
+      .toBeLessThanOrEqual(1);
+    expect(Math.abs(widthOf(bodyCell(0)) - widthOf(bodyCell(1)))).toBeLessThanOrEqual(1);
+  });
+
+  test('keeps the width when width is smaller than maxWidth', async () => {
+    await renderDataTable({
+      records: recordsWith('Ada', 'Alan'),
+      columns: [
+        { accessor: 'firstName', width: 100, maxWidth: 250 },
+        { accessor: 'lastName', width: 100 },
+        { accessor: 'age' },
+      ],
+    });
+    await expect.element(header('First name')).toBeVisible();
+
+    expect(headerCell('firstName').style.width).toBe('100px');
+    await expect.poll(() => widthOf(headerCell('firstName'))).toBeLessThanOrEqual(120);
+    await expect
+      .poll(() => Math.abs(widthOf(headerCell('firstName')) - widthOf(headerCell('lastName'))))
+      .toBeLessThanOrEqual(1);
+    expect(Math.abs(widthOf(bodyCell(0)) - widthOf(bodyCell(1)))).toBeLessThanOrEqual(1);
+  });
+
+  test('caps the width across different units', async () => {
+    await renderDataTable({
+      records: recordsWith(longText, longText),
+      columns: [
+        { accessor: 'firstName', width: '20rem', maxWidth: 100 },
+        { accessor: 'lastName', width: 100 },
+        { accessor: 'age' },
+      ],
+    });
+    await expect.element(header('First name')).toBeVisible();
+
+    await expect.poll(() => widthOf(headerCell('firstName'))).toBeLessThanOrEqual(120);
+    await expect
+      .poll(() => Math.abs(widthOf(headerCell('firstName')) - widthOf(headerCell('lastName'))))
+      .toBeLessThanOrEqual(1);
+  });
+
+  test('applies maxWidth to footer cells', async () => {
+    await renderDataTable({
+      records: recordsWith(longText, longText),
+      columns: [
+        { accessor: 'firstName', ellipsis: true, maxWidth: 100, footer: 'First footer' },
+        { accessor: 'lastName', footer: 'Last footer' },
+      ],
+    });
+    await expect.element(header('First name')).toBeVisible();
+
+    const footer = footerCell(0);
+    expect(footer.style.width).toBe('0px');
+    expect(footer.style.minWidth).toBe('');
+    expect(footer.style.maxWidth).toBe('100px');
+    await expect.poll(() => widthOf(footer)).toBeLessThanOrEqual(120);
+  });
+
+  test('honors maxWidth set via defaultColumnProps', async () => {
+    await renderDataTable({
+      records: recordsWith(longText, longText),
+      columns: [
+        { accessor: 'firstName', ellipsis: true },
+        // explicit `undefined` opts this column out of the default `maxWidth`,
+        // leaving an automatic-width column to absorb the leftover table width
+        { accessor: 'lastName', ellipsis: true, maxWidth: undefined },
+      ],
+      defaultColumnProps: { maxWidth: 120 },
+    });
+    await expect.element(header('First name')).toBeVisible();
+
+    expect(headerCell('firstName').style.maxWidth).toBe('120px');
+    expect(bodyCell(0).style.maxWidth).toBe('120px');
+    await expect.poll(() => widthOf(bodyCell(0))).toBeLessThanOrEqual(140);
+  });
+
+  test('applies a plain max-width to wrapping columns', async () => {
+    await renderDataTable({
+      records: recordsWith(longText, longText),
+      columns: [{ accessor: 'firstName', maxWidth: 100 }, { accessor: 'lastName' }],
+    });
+    await expect.element(header('First name')).toBeVisible();
+
+    // wrapping content uses plain `max-width` (no `width: 0` trick, which would
+    // collapse the column to its longest word)
+    expect(headerCell('firstName').style.width).toBe('');
+    expect(headerCell('firstName').style.maxWidth).toBe('100px');
+    expect(bodyCell(0).style.width).toBe('');
+    expect(bodyCell(0).style.maxWidth).toBe('100px');
+  });
+
+  test('caps a resizable column header at maxWidth, including while dragging', async () => {
+    await renderDataTable({
+      records: recordsWith(longText, longText),
+      columns: [
+        { accessor: 'firstName', ellipsis: true, maxWidth: 100, resizable: true },
+        { accessor: 'lastName', ellipsis: true },
+      ],
+      independentColumnResizing: true,
+    });
+    await expect.element(header('First name')).toBeVisible();
+
+    const cappedHeader = headerCell('firstName');
+    expect(cappedHeader.style.maxWidth).toBe('100px');
+    expect(cappedHeader.style.minWidth).toBe('');
+    await expect.poll(() => widthOf(cappedHeader)).toBeLessThanOrEqual(120);
+    const initialWidth = widthOf(cappedHeader);
+
+    const handle = cappedHeader.querySelector<HTMLElement>('.mantine-datatable-header-resizable-handle')!;
+    const { left, width } = handle.getBoundingClientRect();
+    const startX = left + width / 2;
+    handle.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, clientX: startX }));
+    document.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: startX + 200 }));
+    document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, clientX: startX + 200 }));
+
+    await expect.poll(() => widthOf(cappedHeader) <= initialWidth + 1).toBe(true);
   });
 });

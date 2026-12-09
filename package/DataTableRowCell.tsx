@@ -13,7 +13,7 @@ import {
   TEXT_ALIGN_LEFT,
   TEXT_ALIGN_RIGHT,
 } from './utilityClasses';
-import { getValueAtPath } from './utils';
+import { getColumnWidthStyle, getValueAtPath } from './utils';
 
 type DataTableRowCellProps<T> = {
   className: string | undefined;
@@ -29,7 +29,15 @@ type DataTableRowCellProps<T> = {
   onContextMenu: React.MouseEventHandler<HTMLTableCellElement> | undefined;
 } & Pick<
   DataTableColumn<T>,
-  'accessor' | 'visibleMediaQuery' | 'textAlign' | 'width' | 'noWrap' | 'ellipsis' | 'render' | 'customCellAttributes'
+  | 'accessor'
+  | 'visibleMediaQuery'
+  | 'textAlign'
+  | 'width'
+  | 'maxWidth'
+  | 'noWrap'
+  | 'ellipsis'
+  | 'render'
+  | 'customCellAttributes'
 >;
 
 export function DataTableRowCell<T>({
@@ -46,6 +54,7 @@ export function DataTableRowCell<T>({
   ellipsis,
   textAlign,
   width,
+  maxWidth,
   accessor,
   render,
   defaultRender,
@@ -69,11 +78,7 @@ export function DataTableRowCell<T>({
         className
       )}
       style={[
-        {
-          width,
-          minWidth: width,
-          maxWidth: width,
-        },
+        getColumnWidthStyle(width, maxWidth, true, !!(noWrap || ellipsis)),
         style,
         pinnedInfo && {
           position: 'sticky',

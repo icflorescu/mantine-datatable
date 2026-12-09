@@ -3,6 +3,11 @@
 }
 
 .mantine-datatable-row-expansion-cell-content {
+  /* The expansion cell spans all columns, so without inline-size containment its
+     content would participate in the table's auto layout and resize the columns
+     when a row is expanded. Let it fill the resolved cell width instead. */
+  contain: inline-size;
+  width: 100%;
   tr:not(:last-of-type) & {
     border-bottom: rem(1px) solid var(--mantine-datatable-row-border-color);
   }

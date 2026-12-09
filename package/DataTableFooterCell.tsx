@@ -5,6 +5,7 @@ import type { PinnedColumnInfo } from './hooks';
 import { useMediaQueryStringOrFunction } from './hooks';
 import type { DataTableColumn } from './types';
 import { ELLIPSIS, NOWRAP, TEXT_ALIGN_CENTER, TEXT_ALIGN_LEFT, TEXT_ALIGN_RIGHT } from './utilityClasses';
+import { getColumnWidthStyle } from './utils';
 
 type DataTableFooterCellProps<T> = {
   className: string | undefined;
@@ -12,7 +13,7 @@ type DataTableFooterCellProps<T> = {
   pinnedInfo: PinnedColumnInfo | undefined;
   visibleMediaQuery: string | ((theme: MantineTheme) => string) | undefined;
   title: React.ReactNode | undefined;
-} & Pick<DataTableColumn<T>, 'noWrap' | 'ellipsis' | 'textAlign' | 'width'>;
+} & Pick<DataTableColumn<T>, 'noWrap' | 'ellipsis' | 'textAlign' | 'width' | 'maxWidth'>;
 
 export function DataTableFooterCell<T>({
   className,
@@ -24,6 +25,7 @@ export function DataTableFooterCell<T>({
   ellipsis,
   textAlign,
   width,
+  maxWidth,
 }: DataTableFooterCellProps<T>): JSX.Element | null {
   if (!useMediaQueryStringOrFunction(visibleMediaQuery)) return null;
   return (
@@ -41,11 +43,7 @@ export function DataTableFooterCell<T>({
         className
       )}
       style={[
-        {
-          width,
-          minWidth: width,
-          maxWidth: width,
-        },
+        getColumnWidthStyle(width, maxWidth, true, !!(noWrap || ellipsis)),
         style,
         pinnedInfo && {
           position: 'sticky',

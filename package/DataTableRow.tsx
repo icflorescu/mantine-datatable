@@ -114,6 +114,7 @@ export function DataTableRow<T>({
           noWrap,
           ellipsis,
           width,
+          maxWidth,
           render,
           cellsClassName,
           cellsStyle,
@@ -149,6 +150,7 @@ export function DataTableRow<T>({
             noWrap={noWrap}
             ellipsis={ellipsis}
             width={width}
+            maxWidth={maxWidth}
             render={render}
             defaultRender={defaultColumnRender}
             customCellAttributes={customCellAttributes}
