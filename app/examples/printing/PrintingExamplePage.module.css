@@ -1,0 +1,18 @@
+@media print {
+  /* The documentation site uses fixed chrome; hide it so it doesn't overlap the printed table */
+  :global(header),
+  :global(nav),
+  :global(footer),
+  :global([data-trusted-by]) {
+    display: none !important;
+  }
+
+  :global(main) {
+    padding: 0 !important;
+  }
+
+  .screenOnly,
+  .controls {
+    display: none !important;
+  }
+}

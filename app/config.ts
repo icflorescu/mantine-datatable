@@ -262,6 +262,11 @@ export const ROUTES: RouteInfo[] = [
     description: `Example: a complex usage scenario for ${PRODUCT_NAME} with TanStack Query data loading, sorting, pagination, custom cell rendering, row selection and more`,
   },
   {
+    href: '/examples/printing',
+    title: 'Printing',
+    description: `Example: printing a long ${PRODUCT_NAME} table, with all rows and a repeated header`,
+  },
+  {
     href: '/type-definitions',
     title: 'Type definitions',
     description: `${PRODUCT_NAME} is written in TypeScript and its properties are documented with JSDoc annotations`,

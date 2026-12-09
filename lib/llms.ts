@@ -1606,6 +1606,19 @@ const SECTIONS: Section[] = [
     },
   },
   {
+    href: '/examples/printing',
+    content: async () => {
+      const path = '/examples/printing/PrintingExample.tsx';
+      return lines(
+        `Printing a table that is vertically scrollable on screen releases the \`height\` and overflow constraints, so the whole table is printed instead of being clipped to the on-screen height. The browser repeats the table header on every page, and sticky elements such as pinned columns, the selection column and the footer become static.`,
+        '',
+        `Print output is limited to the width of the page: a table wider than the printable area will be scaled down or clipped by the browser, so print in landscape or use fewer, narrower columns if you need predictable output.`,
+        '',
+        await codeFile(path)
+      );
+    },
+  },
+  {
     href: '/type-definitions',
     content: async () =>
       lines(
