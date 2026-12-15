@@ -35,6 +35,7 @@ type DataTableHeaderProps<T> = {
   sortIcons: DataTableSortProps<T>['sortIcons'];
   sortLabels: DataTableSortProps<T>['sortLabels'];
   onSortStatusChange: DataTableSortProps<T>['onSortStatusChange'];
+  allowUnsort: DataTableSortProps<T>['allowUnsort'];
   filterIcons: DataTableFilterIcons | undefined;
   independentColumnResizing: boolean | undefined;
   columns: DataTableColumn<T>[];
@@ -168,6 +169,7 @@ export function DataTableHeader<T>({
   sortIcons,
   sortLabels,
   onSortStatusChange,
+  allowUnsort,
   filterIcons,
   independentColumnResizing,
   columns,
@@ -329,6 +331,7 @@ export function DataTableHeader<T>({
               sortLabels={sortLabels}
               sortKey={sortKey}
               onSortStatusChange={onSortStatusChange}
+              allowUnsort={allowUnsort}
               filter={filter}
               filterPopoverProps={filterPopoverProps}
               filterPopoverDisableClickOutside={filterPopoverDisableClickOutside}

@@ -6,7 +6,6 @@ import { useEffect, useState } from 'react';
 import { type Company, companies } from '~/data';
 
 export default function SortingExample() {
-  // third sorting click will cause the column to go back to unsorted state by making columnAccessor = ""
   const [sortStatus, setSortStatus] = useState<DataTableSortStatus<Company>>({
     columnAccessor: 'name',
     direction: 'asc',
@@ -34,6 +33,7 @@ export default function SortingExample() {
         { accessor: 'state', textAlign: 'right', sortable: true },
       ]}
       sortStatus={sortStatus}
+      allowUnsort
       onSortStatusChange={setSortStatus}
     />
   );

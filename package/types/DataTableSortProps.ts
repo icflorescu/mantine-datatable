@@ -19,6 +19,15 @@ export type DataTableSortProps<T = Record<string, unknown>> = (
     }
 ) & {
   /**
+   * If true, clicking a column header that is sorted descending clears the sorting
+   * (asc → desc → unsorted) instead of cycling back to ascending.
+   * `onSortStatusChange` then receives `{ columnAccessor: '', sortKey: undefined, direction: 'asc' }`,
+   * so make sure your handler (including any server-side sorting) copes with an empty `columnAccessor`.
+   * Defaults to `false`.
+   */
+  allowUnsort?: boolean;
+
+  /**
    * Custom sort icons. Omitted keys fall back to the default icons.
    */
   sortIcons?: {
