@@ -3,9 +3,10 @@
 The following is a list of notable changes to the Mantine DataTable component.  
 Minor versions that are not listed in the changelog are bug fixes and small improvements.
 
-## Unreleased
+## 9.9.3 (2026-12-16)
 
 - Add `allowUnsort` prop to let users clear a column's sorting by clicking its header a third time (asc → desc → unsorted) instead of cycling back to ascending; when enabled, `onSortStatusChange` receives `{ columnAccessor: '', sortKey: undefined, direction: 'asc' }`, so handle the empty `columnAccessor` in your sorting logic (fixes issue [#812](https://github.com/icflorescu/mantine-datatable/issues/812), thanks to [Rawi2115](https://github.com/Rawi2115) for [PR #841](https://github.com/icflorescu/mantine-datatable/pull/841))
+- Update dev deps
 
 ## 9.9.2 (2026-12-09)
 
