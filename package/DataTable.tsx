@@ -249,7 +249,9 @@ export function DataTable<T>(props: DataTableProps<T>): JSX.Element {
   const selectableRecordIds = selectableRecords?.map((record) => getRecordId(record, idAccessor));
 
   const allSelectableRecordsSelected =
-    hasRecordsAndSelectedRecords && selectableRecordIds!.every((id) => selectedRecordIds.includes(id));
+    hasRecordsAndSelectedRecords &&
+    selectableRecordIds!.length > 0 &&
+    selectableRecordIds!.every((id) => selectedRecordIds.includes(id));
   const someRecordsSelected =
     hasRecordsAndSelectedRecords && selectableRecordIds!.some((id) => selectedRecordIds.includes(id));
 
