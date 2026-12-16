@@ -13,6 +13,10 @@ export default function SortingExample() {
   const [records, setRecords] = useState(sortBy(companies, 'name'));
 
   useEffect(() => {
+    if (!sortStatus.columnAccessor) {
+      setRecords(companies);
+      return;
+    }
     const data = sortBy(companies, sortStatus.columnAccessor) as Company[];
     setRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
   }, [sortStatus]);
@@ -29,6 +33,7 @@ export default function SortingExample() {
         { accessor: 'state', textAlign: 'right', sortable: true },
       ]}
       sortStatus={sortStatus}
+      allowUnsort
       onSortStatusChange={setSortStatus}
     />
   );

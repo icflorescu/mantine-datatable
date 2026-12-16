@@ -43,6 +43,13 @@ export default async function SortingExamplePage() {
           clicks a sortable column header.
         </li>
       </UnorderedList>
+      <Txt idea>
+        Set the <Code>allowUnsort</Code> prop to let users clear a column’s sorting by clicking its header a third time
+        (asc → desc → unsorted). <Code>onSortStatusChange</Code> is then called with <Code>columnAccessor</Code> set to
+        an empty string, <Code>sortKey</Code> set to <Code>undefined</Code> and <Code>direction</Code> reset to{' '}
+        <Code>'asc'</Code>. Handle this case in your own sorting logic, as shown in the example below. Without{' '}
+        <Code>allowUnsort</Code>, clicks keep cycling between ascending and descending.
+      </Txt>
       <CodeBlock code={code['SortingExample.tsx']} />
       <Txt info title="Keep in mind">
         {PRODUCT_NAME} doesn’t sort the records for you; it only renders the sort indicators and reports the user’s

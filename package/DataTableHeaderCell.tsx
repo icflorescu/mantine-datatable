@@ -25,6 +25,7 @@ type DataTableHeaderCellProps<T> = {
   sortIcons: DataTableSortProps<T>['sortIcons'];
   sortLabels: DataTableSortProps<T>['sortLabels'];
   onSortStatusChange: DataTableSortProps<T>['onSortStatusChange'];
+  allowUnsort: DataTableSortProps<T>['allowUnsort'];
   filterIcons: DataTableFilterIcons | undefined;
   lastColumn: boolean;
   independentColumnResizing: boolean | undefined;
@@ -72,6 +73,7 @@ export function DataTableHeaderCell<T>({
   noWrap,
   sortStatus,
   onSortStatusChange,
+  allowUnsort,
   filter,
   filterPopoverProps,
   filterPopoverDisableClickOutside,
@@ -104,16 +106,20 @@ export function DataTableHeaderCell<T>({
     sortable && onSortStatusChange
       ? (e?: React.BaseSyntheticEvent) => {
           if (e?.defaultPrevented) return;
-
+          const isSortedByThisColumn = sortStatus?.columnAccessor === accessor;
+          const isSortedDesc = isSortedByThisColumn && sortStatus?.direction === 'desc';
+          if (allowUnsort && isSortedDesc) {
+            onSortStatusChange({ columnAccessor: '', sortKey: undefined, direction: 'asc' });
+            return;
+          }
           onSortStatusChange({
             sortKey,
             columnAccessor: accessor,
-            direction:
-              sortStatus?.columnAccessor === accessor
-                ? sortStatus.direction === 'asc'
-                  ? 'desc'
-                  : 'asc'
-                : (sortStatus?.direction ?? 'asc'),
+            direction: isSortedByThisColumn
+              ? sortStatus.direction === 'asc'
+                ? 'desc'
+                : 'asc'
+              : (sortStatus?.direction ?? 'asc'),
           });
         }
       : undefined;

@@ -67,6 +67,7 @@ export function DataTable<T>(props: DataTableProps<T>): JSX.Element {
     sortIcons,
     sortLabels,
     onSortStatusChange,
+    allowUnsort,
     horizontalSpacing,
     page,
     onPageChange,
@@ -378,6 +379,7 @@ export function DataTable<T>(props: DataTableProps<T>): JSX.Element {
                     sortIcons={sortIcons}
                     sortLabels={sortLabels}
                     onSortStatusChange={onSortStatusChange}
+                    allowUnsort={allowUnsort}
                     filterIcons={filterIcons}
                     independentColumnResizing={independentColumnResizing}
                     selectionTrigger={selectionTrigger}
