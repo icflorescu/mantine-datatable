@@ -3,6 +3,10 @@
 The following is a list of notable changes to the Mantine DataTable component.  
 Minor versions that are not listed in the changelog are bug fixes and small improvements.
 
+## Unreleased
+
+- Add `allowUnsort` prop to let users clear a column's sorting by clicking its header a third time (asc → desc → unsorted) instead of cycling back to ascending; when enabled, `onSortStatusChange` receives `{ columnAccessor: '', sortKey: undefined, direction: 'asc' }`, so handle the empty `columnAccessor` in your sorting logic (fixes issue [#812](https://github.com/icflorescu/mantine-datatable/issues/812), thanks to [Rawi2115](https://github.com/Rawi2115) for [PR #841](https://github.com/icflorescu/mantine-datatable/pull/841))
+
 ## 9.9.2 (2026-12-09)
 
 - Add `maxWidth` column property to cap a column's width without fixing it: the column shrinks naturally to fit its content (or the available space) and is merely prevented from growing wider than `maxWidth`, which pairs well with `ellipsis`; if both `width` and `maxWidth` are set, `maxWidth` caps the width (fixes issue [#744](https://github.com/icflorescu/mantine-datatable/issues/744))
