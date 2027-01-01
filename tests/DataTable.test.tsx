@@ -385,6 +385,17 @@ describe('selection', () => {
     await expect.element(selectAll()).toBeChecked();
   });
 
+  test.each([
+    { name: 'no records', props: { records: [] } },
+    { name: 'no selectable records', props: { records: people.slice(2), isRecordSelectable: () => false } },
+  ])(
+    'leaves the header checkbox unchecked with $name, when a record of another page is selected',
+    async ({ props }) => {
+      await renderDataTable({ ...props, selectedRecords: [people[0]], onSelectedRecordsChange: () => {} });
+      await expect.element(page.getByRole('checkbox').first()).not.toBeChecked();
+    }
+  );
+
   test('selects records by clicking the selector cell when selectionTrigger is "cell"', async () => {
     await render(<SelectableTable selectionTrigger="cell" />);
     const checkbox = selectRecord(3).element();
