@@ -3,6 +3,11 @@
 The following is a list of notable changes to the Mantine DataTable component.  
 Minor versions that are not listed in the changelog are bug fixes and small improvements.
 
+## 9.9.4 (2027-01-01)
+
+- Fix the header "select all" checkbox being checked when the current page has no selectable records while a record from another page or search is still selected; `allSelectableRecordsSelected` now requires at least one selectable record, thanks to [Harjot Singh](https://github.com/sikhunit10) for [PR #887](https://github.com/icflorescu/mantine-datatable/pull/887)
+- Update dev deps and bump `actions/upload-pages-artifact` to v5.0.1 in the deploy workflow ([PR #888](https://github.com/icflorescu/mantine-datatable/pull/888))
+
 ## 9.9.3 (2026-12-16)
 
 - Add `allowUnsort` prop to let users clear a column's sorting by clicking its header a third time (asc → desc → unsorted) instead of cycling back to ascending; when enabled, `onSortStatusChange` receives `{ columnAccessor: '', sortKey: undefined, direction: 'asc' }`, so handle the empty `columnAccessor` in your sorting logic (fixes issue [#812](https://github.com/icflorescu/mantine-datatable/issues/812), thanks to [Rawi2115](https://github.com/Rawi2115) for [PR #841](https://github.com/icflorescu/mantine-datatable/pull/841))
